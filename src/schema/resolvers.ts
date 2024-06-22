@@ -1,4 +1,4 @@
-import { ListAccountsUseCase } from '../domain/account/list-account.use-case';
+import { ListAccountsUseCase } from '../domain/account/list-accounts.use-case';
 import { Container } from 'typedi';
 import { CreateAccountUseCase } from '../domain/account/create-account.use-case';
 import { DeleteAccountUseCase } from '../domain/account/delete-account.use-case';
@@ -12,7 +12,7 @@ export const resolvers = {
       return await useCase.exec();
     }
   },
-  
+
   Mutation: {
     createAccount: async (_: any, { name }: { name: string }) => {
       const useCase = Container.get(CreateAccountUseCase);
