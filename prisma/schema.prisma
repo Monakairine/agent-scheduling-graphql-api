@@ -13,12 +13,42 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id    Int    @id @default(autoincrement())
-  name  String
+model Account {
+  id   Int    @id @default(autoincrement())
+  name String
+  schedules Schedule[]
+  tasks Task[]
 }
 
-model Address {
-  id     Int    @id @default(autoincrement())
-  street String
+model Agent {
+  id   Int    @id @default(autoincrement())
+  name String
+  schedules Schedule[]
+}
+
+model Schedule {
+  id         String   @id @default(uuid())
+  account_id Int
+  agent_id   Int
+  start_time DateTime
+  end_time   DateTime
+  tasks      Task[]   @relation("ScheduleTasks")
+  account    Account  @relation(fields: [account_id], references: [id])
+  agent      Agent    @relation(fields: [agent_id], references: [id])
+}
+
+model Task {
+  id         String   @id @default(uuid())
+  account_id Int
+  schedule_id String
+  start_time DateTime
+  duration   Int
+  type       TaskType
+  schedule   Schedule @relation("ScheduleTasks", fields: [schedule_id], references: [id])
+  account    Account  @relation(fields: [account_id], references: [id])
+}
+
+enum TaskType {
+  break
+  work
 }
