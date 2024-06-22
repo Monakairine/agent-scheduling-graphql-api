@@ -1,13 +1,13 @@
 import 'reflect-metadata';
 import { ApolloServer } from 'apollo-server';
 import * as dotenv from 'dotenv';
-import { PrismaClient } from '@prisma/client';
 import { typeDefs } from './schema/typeDefs';
+import { prisma } from './data/db/prisma-client';
+import * as path from 'path';
 import { resolvers } from './schema/resolvers';
 
 dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
 
-const prisma = new PrismaClient();
 
 const initializeDatabase = async (): Promise<void> => {
   try {
