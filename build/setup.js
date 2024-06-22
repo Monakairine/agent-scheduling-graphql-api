@@ -41,7 +41,17 @@ const typeDefs_1 = require("./schema/typeDefs");
 const resolvers_1 = require("./schema/resolvers");
 dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
 const prisma = new client_1.PrismaClient();
-const server = () => __awaiter(void 0, void 0, void 0, function* () {
+const initializeDatabase = () => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        yield prisma.$connect();
+        console.log('🚀 Database connected successfully');
+    }
+    catch (error) {
+        console.error('Error connecting to the database:', error);
+        throw error;
+    }
+});
+const initializeServer = () => __awaiter(void 0, void 0, void 0, function* () {
     const server = new apollo_server_1.ApolloServer({
         typeDefs: typeDefs_1.typeDefs,
         resolvers: resolvers_1.resolvers,
@@ -51,15 +61,15 @@ const server = () => __awaiter(void 0, void 0, void 0, function* () {
         }),
     });
     const { url } = yield server.listen({ port: process.env.PORT });
-    console.log(`🚀  Server ready at ${url}`);
+    console.log(`🚀 Server ready at ${url}`);
 });
 const setup = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        yield prisma.$connect();
-        yield server();
+        yield initializeDatabase();
+        yield initializeServer();
     }
     catch (error) {
-        console.error('error at setup start', error);
+        console.error('Error during setup:', error);
     }
 });
 exports.setup = setup;
