@@ -1,0 +1,16 @@
+import { Account } from '@prisma/client';
+import { Service } from 'typedi';
+import { AccountDbDataSource } from '../../data/account.db.datasource';
+
+@Service()
+export class CreateAccountUseCase {
+  constructor(private readonly accountDbDataSource: AccountDbDataSource) {}
+
+  async exec(name: string): Promise<Account> {
+    try {
+      return await this.accountDbDataSource.create({ name });
+    } catch (error) {
+      throw new Error(`Failed to create account: ${error}`);
+    }
+  }
+}
