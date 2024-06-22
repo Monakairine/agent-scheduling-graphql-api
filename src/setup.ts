@@ -1,13 +1,12 @@
+/* eslint-disable no-console */
 import 'reflect-metadata';
 import { ApolloServer } from 'apollo-server';
 import * as dotenv from 'dotenv';
 import { typeDefs } from './schema/typeDefs';
 import { prisma } from './data/db/prisma-client';
-import * as path from 'path';
 import { resolvers } from './schema/resolvers';
 
 dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
-
 
 const initializeDatabase = async (): Promise<void> => {
   try {
@@ -25,7 +24,7 @@ const initializeServer = async (): Promise<void> => {
     resolvers,
     context: ({ req }) => ({
       token: req.headers.authorization,
-      prisma, 
+      prisma,
     }),
   });
 
