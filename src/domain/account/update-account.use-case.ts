@@ -1,6 +1,6 @@
 import { Account } from '@prisma/client';
-import { AccountDbDataSource } from '../../data/account.db.datasource';
 import { Service } from 'typedi';
+import { AccountDbDataSource } from '../../data/source/account.db.datasource';
 
 @Service()
 export class UpdateAccountUseCase {

@@ -1,6 +1,6 @@
 import { Account } from '@prisma/client';
 import { Service } from 'typedi';
-import { AccountDbDataSource } from '../../data/account.db.datasource';
+import { AccountDbDataSource } from '../../data/source/account.db.datasource';
 
 @Service()
 export class DeleteAccountUseCase {
