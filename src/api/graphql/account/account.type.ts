@@ -1,5 +1,5 @@
 import { Field, ID, ObjectType } from 'type-graphql';
-import { AccountModel } from '../../domain/model/account.model';
+import { AccountModel } from '../../../domain/model/account.model';
 
 @ObjectType()
 export class AccountType implements AccountModel {
