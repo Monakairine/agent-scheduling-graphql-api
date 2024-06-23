@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "tsc & node build/index.js",
+    "test": "env TEST=true mocha -r ts-node/register src/test/**/*.ts",
+    "start": "tsc & node dist/index.js",
     "dev": "ts-node-dev src/index.ts",
     "seed": "ts-node-dev src/scripts/seeds.script.ts"
   },
@@ -22,19 +22,23 @@
     "eslint-plugin-import": "2.29.1",
     "eslint-plugin-sonarjs": "0.24.0",
     "graphql": "16.9.0",
-    "reflect-metadata": "^0.2.2",
+    "reflect-metadata": "0.2.2",
     "ts-node-dev": "2.0.0",
     "type-graphql": "^2.0.0-rc.1",
     "typedi": "0.10.0"
   },
   "devDependencies": {
     "@graphql-eslint/eslint-plugin": "3.13.1",
+    "@types/chai": "4.3.16",
+    "@types/mocha": "10.0.7",
     "@types/node": "20.14.8",
     "@typescript-eslint/eslint-plugin": "5.42.1",
     "@typescript-eslint/parser": "5.42.1",
+    "chai": "5.1.1",
     "eslint": "8.27.0",
+    "mocha": "^10.4.0",
     "prisma": "5.15.1",
-    "ts-node": "10.9.2",
-    "typescript": "5.5.2"
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.2"
   }
 }

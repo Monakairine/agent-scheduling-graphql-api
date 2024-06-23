@@ -1,14 +1,11 @@
 /* eslint-disable no-console */
 import 'reflect-metadata';
 import { ApolloServer } from 'apollo-server';
-import * as dotenv from 'dotenv';
 import { buildSchema } from 'type-graphql';
 import { Container } from 'typedi';
 import { prisma } from './data/db/prisma-client';
 import { AccountResolver } from './api/graphql/account/account.resolver';
 import { AgentResolver } from './api/graphql/agent/agent.resolver';
-
-dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
 
 const initializeDatabase = async (): Promise<void> => {
   try {
