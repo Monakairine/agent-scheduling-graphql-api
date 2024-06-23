@@ -1,5 +1,6 @@
 import { gql } from 'apollo-server';
 
+// TO DO: delete this file after use graphql-type lib
 export const typeDefs = gql`
   enum TaskType {
     break
