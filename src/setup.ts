@@ -2,9 +2,10 @@
 import 'reflect-metadata';
 import { ApolloServer } from 'apollo-server';
 import * as dotenv from 'dotenv';
-import { typeDefs } from './schema/typeDefs';
+import { buildSchema } from 'type-graphql';
+import { Container } from 'typedi';
+import { AccountResolver } from './api/graphql/account.resolver';
 import { prisma } from './data/db/prisma-client';
-import { resolvers } from './schema/resolvers';
 
 dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
 
@@ -19,9 +20,13 @@ const initializeDatabase = async (): Promise<void> => {
 };
 
 const initializeServer = async (): Promise<void> => {
+  const schema = await buildSchema({
+    resolvers: [AccountResolver],
+    container: Container,
+  });
+
   const server = new ApolloServer({
-    typeDefs,
-    resolvers,
+    schema,
     context: ({ req }) => ({
       token: req.headers.authorization,
       prisma,

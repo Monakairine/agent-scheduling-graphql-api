@@ -7,6 +7,7 @@ export class CreateAccountUseCase {
   constructor(private readonly accountDbDataSource: AccountDbDataSource) {}
 
   async exec(name: string): Promise<Account> {
+    // TO DO: Implement validation to block creation of accounts with the same name
     try {
       return await this.accountDbDataSource.create({ name });
     } catch (error) {

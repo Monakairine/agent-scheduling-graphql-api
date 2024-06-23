@@ -1,6 +1,7 @@
 import { Account } from '@prisma/client';
 import { Service } from 'typedi';
 import { prisma } from '../db/prisma-client';
+import { AccountModel } from '../../domain/model/account.model';
 
 @Service()
 export class AccountDbDataSource {
@@ -23,12 +24,7 @@ export class AccountDbDataSource {
     return prisma.account.findUnique({ where: { id } });
   }
 
-  async findAll(): Promise<Account[]> {
-    return prisma.account.findMany({
-      include: {
-        schedules: true,
-        tasks: true,
-      },
-    });
+  async findAll(): Promise<AccountModel[]> {
+    return prisma.account.findMany();
   }
 }
