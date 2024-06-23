@@ -4,8 +4,9 @@ import { ApolloServer } from 'apollo-server';
 import * as dotenv from 'dotenv';
 import { buildSchema } from 'type-graphql';
 import { Container } from 'typedi';
-import { AccountResolver } from './api/graphql/account.resolver';
 import { prisma } from './data/db/prisma-client';
+import { AccountResolver } from './api/graphql/account/account.resolver';
+import { AgentResolver } from './api/graphql/agent/agent.resolver';
 
 dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
 
@@ -21,7 +22,7 @@ const initializeDatabase = async (): Promise<void> => {
 
 const initializeServer = async (): Promise<void> => {
   const schema = await buildSchema({
-    resolvers: [AccountResolver],
+    resolvers: [AccountResolver, AgentResolver],
     container: Container,
   });
 

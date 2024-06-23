@@ -2,12 +2,12 @@ import { Service } from 'typedi';
 import {
   Arg, Mutation, Query, Resolver,
 } from 'type-graphql';
-import { ListAccountsUseCase } from '../../domain/account/list-accounts.use-case';
+import { ListAccountsUseCase } from '../../../domain/account/list-accounts.use-case';
+import { AccountModel } from '../../../domain/model/account.model';
+import { CreateAccountUseCase } from '../../../domain/account/create-account.use-case';
+import { UpdateAccountUseCase } from '../../../domain/account/update-account.use-case';
+import { DeleteAccountUseCase } from '../../../domain/account/delete-account.use-case';
 import { AccountType } from './account.type';
-import { AccountModel } from '../../domain/model/account.model';
-import { CreateAccountUseCase } from '../../domain/account/create-account.use-case';
-import { UpdateAccountUseCase } from '../../domain/account/update-account.use-case';
-import { DeleteAccountUseCase } from '../../domain/account/delete-account.use-case';
 
 @Service()
 @Resolver()

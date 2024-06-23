@@ -2,7 +2,7 @@
 import { PrismaClient } from '@prisma/client';
 import { Service } from 'typedi';
 import { AccountModel } from '../domain/model/account.model';
-import { AggentModel } from '../domain/model/aggent.model';
+import { AgentModel } from '../domain/model/agent.model';
 
 @Service()
 export class SchedulesSeed {
@@ -37,7 +37,7 @@ export class SchedulesSeed {
     return { accounts, agents };
   }
 
-  private generateSchedules(accounts: AccountModel[], agents: AggentModel[]) {
+  private generateSchedules(accounts: AccountModel[], agents: AgentModel[]) {
     const schedules = [];
 
     for (let i = 0; i < accounts.length; i += 1) {

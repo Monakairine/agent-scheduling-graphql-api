@@ -1,4 +1,4 @@
-export interface AggentModel {
+export interface AgentModel {
   id: number;
   name: string;
 }
