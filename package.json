@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "tsc & node build/index.js",
     "dev": "ts-node-dev src/index.ts",
-    "seed": "ts-node-dev src/seed/index.ts"
+    "seed": "ts-node-dev src/scripts/seeds.script.ts"
   },
   "keywords": [],
   "author": "",
