@@ -3,5 +3,5 @@
     "extension": [
         "ts"
     ],
-    "spec": "src/test/**/*.ts"
+    "spec": "src/test/index.ts"
 }

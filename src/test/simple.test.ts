@@ -6,7 +6,7 @@ import { AgentModel } from '../domain/model/agent.model';
 const serverUrl = `http://localhost:${process.env.PORT}`;
 
 
-describe('AgentResolver tests', () => {
+describe('AgentResolver', () => {
   after(async () => {
     await prisma.$disconnect();
   });
