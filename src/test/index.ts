@@ -4,5 +4,5 @@ before(async () => {
   await setup();
 });
 
-require('./simple.test');
+require('./agent.test');
 
