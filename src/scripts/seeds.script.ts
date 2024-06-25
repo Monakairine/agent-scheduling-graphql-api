@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { Container } from 'typedi';
 import { Seeds } from '../seed/seeds';
 
-async function runSeed() {
+export async function runSeed() {
   const seedService = Container.get(Seeds);
   await seedService.run();
 }

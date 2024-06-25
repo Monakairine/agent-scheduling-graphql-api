@@ -1,40 +1,40 @@
 {
-  "name": "api",
+  "name": "simple-mocha-ts-project",
   "version": "1.0.0",
-  "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "tsc & node build/index.js",
-    "dev": "ts-node-dev src/index.ts",
-    "seed": "ts-node-dev src/scripts/seeds.script.ts"
+    "build": "tsc",
+    "start": "tsc & node dist/index.js",
+    "test": "env TEST=true mocha",
+    "dev": "nodemon --exec ts-node src/index.ts",
+    "seeds": "ts-node src/scripts/seeds.script.ts",
+    "migrate": "ts-node src/scripts/migrate.script.ts",
+    "migrate:test": "env TEST=true ts-node src/scripts/migrate.script.ts"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "devDependencies": {
+    "@nestjs/testing": "^10.3.9",
+    "@types/chai": "^4.3.16",
+    "@types/jest": "^29.5.12",
+    "@types/mocha": "8.2.3",
+    "@types/node": "20.14.8",
+    "@types/sinon": "^17.0.3",
+    "@types/supertest": "^6.0.2",
+    "chai": "^4.3.4",
+    "jest": "^29.7.0",
+    "mocha": "8.4.0",
+    "nodemon": "3.1.4",
+    "supertest": "^7.0.0",
+    "ts-jest": "^29.1.5",
+    "ts-node": "10.9.2",
+    "typescript": "4.9.5"
+  },
   "dependencies": {
     "@prisma/client": "5.15.1",
     "apollo-server": "3.13.0",
     "dotenv": "16.4.5",
-    "eslint-config-airbnb-base": "15.0.0",
-    "eslint-config-airbnb-typescript": "17.1.0",
-    "eslint-import-resolver-node": "0.3.9",
-    "eslint-plugin-import": "2.29.1",
-    "eslint-plugin-sonarjs": "0.24.0",
-    "graphql": "16.9.0",
-    "reflect-metadata": "^0.2.2",
-    "ts-node-dev": "2.0.0",
-    "type-graphql": "^2.0.0-rc.1",
+    "reflect-metadata": "0.2.2",
+    "sinon": "^18.0.0",
+    "type-graphql": "2.0.0-rc.1",
     "typedi": "0.10.0"
-  },
-  "devDependencies": {
-    "@graphql-eslint/eslint-plugin": "3.13.1",
-    "@types/node": "20.14.8",
-    "@typescript-eslint/eslint-plugin": "5.42.1",
-    "@typescript-eslint/parser": "5.42.1",
-    "eslint": "8.27.0",
-    "prisma": "5.15.1",
-    "ts-node": "10.9.2",
-    "typescript": "5.5.2"
   }
 }
