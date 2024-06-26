@@ -12,7 +12,7 @@ export class DeleteAgentUseCase {
 
       return 'Agent deleted successfully!';
     } catch (error) {
-      throw new Error(`Failed to delete account with id ${id}: ${error}`);
+      throw new Error(`Failed to delete account`);
     }
   }
 }

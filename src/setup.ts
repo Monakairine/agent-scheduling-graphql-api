@@ -12,6 +12,7 @@ import { Container } from 'typedi';
 import { prisma } from './data/db/prisma-client';
 import { AccountResolver } from './api/graphql/account/account.resolver';
 import { AgentResolver } from './api/graphql/agent/agent.resolver';
+import { ScheduleResolver } from './api/graphql/schedule/schedule.resolver';
 
 const initializeDatabase = async (): Promise<void> => {
   try {
@@ -25,7 +26,7 @@ const initializeDatabase = async (): Promise<void> => {
 
 const initializeServer = async (): Promise<void> => {
   const schema = await buildSchema({
-    resolvers: [AccountResolver, AgentResolver],
+    resolvers: [AccountResolver, AgentResolver, ScheduleResolver],
     container: Container,
   });
 
