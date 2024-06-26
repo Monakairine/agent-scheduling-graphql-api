@@ -10,7 +10,7 @@ export class UpdateAgentUseCase {
     try {
       return await this.agentDbDataSource.update(id, { name });
     } catch (error) {
-      throw new Error(`Failed to update agent with id ${id}: ${error}`);
+      throw new Error(`Failed to update agent`);
     }
   }
 }

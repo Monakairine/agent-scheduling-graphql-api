@@ -10,7 +10,7 @@ export class ListAgentsUseCase {
     try {
       return await this.agentDbDataSource.findAll();
     } catch (error) {
-      throw new Error(`Failed to list accounts: ${error}`);
+      throw new Error(`Failed to list accounts`);
     }
   }
 }

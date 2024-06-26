@@ -11,7 +11,7 @@ export class CreateAgentUseCase {
     try {
       return await this.agentDbDataSource.create({ name });
     } catch (error) {
-      throw new Error(`Failed to create account: ${error}`);
+      throw new Error(`Failed to create account`);
     }
   }
 }
