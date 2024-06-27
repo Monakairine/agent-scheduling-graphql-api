@@ -32,8 +32,8 @@ describe('ScheduleResolver Integration Tests', () => {
 
     await prisma.schedule.createMany({
       data: [
-        { id: '1', account_id: accountId, agent_id: agentId, start_time: new Date(), end_time: new Date() },
-        { id: '2', account_id: accountId, agent_id: agentId, start_time: new Date(), end_time: new Date() },
+        { id: '1', account_id: accountId, agent_id: agentId, start_time: new Date(), end_time: new Date(new Date().getTime() + 3600000) },
+        { id: '2', account_id: accountId, agent_id: agentId, start_time: new Date(), end_time: new Date(new Date().getTime() + 3600000) },
       ],
     });
 
