@@ -2,26 +2,26 @@ import { expect } from 'chai';
 import request from 'supertest';
 import { prisma } from '../data/db/prisma-client';
 import { AgentModel } from '../domain/model/agent.model';
+import { createTestAgents } from './test.utils';
 
 const serverUrl = `http://localhost:${process.env.PORT}`;
 
+describe('AgentResolver - Integration Tests', () => {
 
-describe('AgentResolver', () => {
+  afterEach(async () => {
+    await prisma.agent.deleteMany();
+  }
+  );
+
   after(async () => {
     await prisma.$disconnect();
   });
 
-  const addFakeAgents = async () => {
-    const agents = [];
-    for (let i = 1; i <= 5; i++) {
-      agents.push({ name: `Agent ${i}` });
-    }
-    await prisma.agent.createMany({ data: agents });
-  };
 
-  it('should list agents', async () => {
-    await prisma.agent.deleteMany(); 
-    await addFakeAgents();
+  it('listAgents - should list agents', async () => {
+    const totalFakeAgents = 5;
+
+    await createTestAgents(totalFakeAgents);
 
     const query = `
       query {
@@ -34,14 +34,13 @@ describe('AgentResolver', () => {
     const response = await request(serverUrl).post('/graphql').send({ query });
 
     expect(response.status).to.equal(200);
-    expect(response.body.data.listAgents).to.have.lengthOf(5);
+    expect(response.body.data.listAgents).to.have.lengthOf(totalFakeAgents);
     response.body.data.listAgents.forEach((agent: AgentModel, index: number) => {
       expect(agent.name).to.equal(`Agent ${index + 1}`);
     });
   });
 
-  it('should create an agent', async () => {
-    await prisma.agent.deleteMany();
+  it('createAgent - should create an agent', async () => {
 
     const query = `
       mutation CreateAgent($name: String!) {
@@ -64,5 +63,4 @@ describe('AgentResolver', () => {
     expect(agentInDb).to.not.be.null;
     expect(agentInDb?.name).to.equal('New Agent');
   });
-
 });

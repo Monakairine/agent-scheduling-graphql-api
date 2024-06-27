@@ -6,4 +6,4 @@ export interface ScheduleModel {
     end_time: Date;
 }
 
-export type CreateScheduleModel  = Omit<ScheduleModel, 'id'>;
+export type CreateScheduleModel = Omit<ScheduleModel, 'id'>;

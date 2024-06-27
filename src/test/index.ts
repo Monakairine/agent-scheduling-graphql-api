@@ -4,5 +4,7 @@ before(async () => {
   await setup();
 });
 
-require('./agent.test');
+require('./agent-resolver.unit.test');
+require('./agent-resolver.integration.test');
+require('./schedule-resolver.integration.test');
 
