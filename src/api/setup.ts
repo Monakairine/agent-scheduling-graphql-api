@@ -9,10 +9,11 @@ dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env'
 import { ApolloServer } from 'apollo-server';
 import { buildSchema } from 'type-graphql';
 import { Container } from 'typedi';
-import { prisma } from './data/db/prisma-client';
-import { AccountResolver } from './api/graphql/account/account.resolver';
-import { AgentResolver } from './api/graphql/agent/agent.resolver';
-import { ScheduleResolver } from './api/graphql/schedule/schedule.resolver';
+import { prisma } from '../data/db/prisma-client';
+import { AccountResolver } from './graphql/account/account.resolver';
+import { AgentResolver } from './graphql/agent/agent.resolver';
+import { ScheduleResolver } from './graphql/schedule/schedule.resolver';
+import depthLimit from 'graphql-depth-limit';
 
 const initializeDatabase = async (): Promise<void> => {
   try {
@@ -36,6 +37,7 @@ const initializeServer = async (): Promise<void> => {
       token: req.headers.authorization,
       prisma,
     }),
+    validationRules: [depthLimit(5)],
   });
 
   const { url } = await server.listen({ port: process.env.PORT });

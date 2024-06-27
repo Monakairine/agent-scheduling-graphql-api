@@ -14,15 +14,15 @@ datasource db {
 }
 
 model Account {
-  id   Int    @id @default(autoincrement())
-  name String
+  id        Int        @id @default(autoincrement())
+  name      String
   schedules Schedule[]
-  tasks Task[]
+  tasks     Task[]
 }
 
 model Agent {
-  id   Int    @id @default(autoincrement())
-  name String
+  id        Int        @id @default(autoincrement())
+  name      String
   schedules Schedule[]
 }
 
@@ -38,14 +38,14 @@ model Schedule {
 }
 
 model Task {
-  id         String   @id @default(uuid())
-  account_id Int
+  id          String   @id @default(uuid())
+  account_id  Int
   schedule_id String
-  start_time DateTime
-  duration   Int
-  type       TaskType
-  schedule   Schedule @relation("ScheduleTasks", fields: [schedule_id], references: [id])
-  account    Account  @relation(fields: [account_id], references: [id])
+  start_time  DateTime
+  duration    Int
+  type        TaskType
+  schedule    Schedule @relation("ScheduleTasks", fields: [schedule_id], references: [id])
+  account     Account  @relation(fields: [account_id], references: [id])
 }
 
 enum TaskType {
