@@ -165,7 +165,7 @@ describe('ScheduleResolver Integration Tests', () => {
         account_id: accountId,
         agent_id: agentId,
         start_time: new Date(),
-        end_time: new Date(new Date().getTime() + 10800000), // 3 hours later
+        end_time: new Date(new Date().getTime() + 10800000),
       },
     });
 

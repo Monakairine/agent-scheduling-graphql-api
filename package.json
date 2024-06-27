@@ -8,12 +8,13 @@
     "test": "env TEST=true mocha",
     "dev": "nodemon --exec ts-node src/index.ts",
     "seeds": "ts-node src/scripts/seeds.script.ts",
-    "migrate": "npx prisma migrate deploy",
+    "migrate": "ts-node src/scripts/migrate.script.ts",
     "migrate:test": "env TEST=true ts-node src/scripts/migrate.script.ts"
   },
   "devDependencies": {
     "@nestjs/testing": "^10.3.9",
     "@types/chai": "^4.3.16",
+    "@types/graphql-depth-limit": "^1.1.6",
     "@types/jest": "^29.5.12",
     "@types/mocha": "8.2.3",
     "@types/node": "20.14.8",
@@ -32,6 +33,7 @@
     "@prisma/client": "5.15.1",
     "apollo-server": "3.13.0",
     "dotenv": "16.4.5",
+    "graphql-depth-limit": "^1.1.0",
     "reflect-metadata": "0.2.2",
     "sinon": "^18.0.0",
     "type-graphql": "2.0.0-rc.1",

@@ -2,6 +2,7 @@ import { setup } from '../api/setup';
 
 before(async () => {
   await setup();
+  const serverUrl = `http://localhost:${process.env.PORT}`;
 });
 
 require('./agent-resolver.unit.test');
