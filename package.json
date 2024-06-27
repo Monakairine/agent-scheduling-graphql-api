@@ -8,7 +8,7 @@
     "test": "env TEST=true mocha",
     "dev": "nodemon --exec ts-node src/index.ts",
     "seeds": "ts-node src/scripts/seeds.script.ts",
-    "migrate": "ts-node src/scripts/migrate.script.ts",
+    "migrate": "npx prisma migrate deploy",
     "migrate:test": "env TEST=true ts-node src/scripts/migrate.script.ts"
   },
   "devDependencies": {

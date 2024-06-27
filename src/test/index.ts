@@ -1,4 +1,4 @@
-import { setup } from '../setup';
+import { setup } from '../api/setup';
 
 before(async () => {
   await setup();
