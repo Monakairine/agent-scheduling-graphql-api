@@ -15,6 +15,8 @@ import { AgentResolver } from './graphql/agent/agent.resolver';
 import { ScheduleResolver } from './graphql/schedule/schedule.resolver';
 import depthLimit from 'graphql-depth-limit';
 import { TaskResolver } from './graphql/task/task.resolver';
+import * as path from 'node:path';
+
 
 const initializeDatabase = async (): Promise<void> => {
   try {
@@ -30,6 +32,7 @@ const initializeServer = async (): Promise<void> => {
   const schema = await buildSchema({
     resolvers: [AccountResolver, AgentResolver, ScheduleResolver, TaskResolver],
     container: Container,
+    emitSchemaFile: path.resolve(__dirname, '.', "graphql/generated-schema.graphql"),
   });
 
   const server = new ApolloServer({
@@ -39,6 +42,7 @@ const initializeServer = async (): Promise<void> => {
       prisma,
     }),
     validationRules: [depthLimit(5)],
+    introspection: process.env.NODE_ENV !== 'production',
   });
 
   const { url } = await server.listen({ port: process.env.PORT });
