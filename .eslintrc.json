@@ -125,35 +125,5 @@
     "sonarjs/no-inverted-boolean-check": [
       "error"
     ]
-  },
-  "overrides": [
-    {
-      "files": [
-        "*.entity.ts",
-        "*.entity.js",
-        "*.model.js",
-        "*.model.ts"
-      ],
-      "rules": {
-        "import/no-cycle": "off"
-      }
-    },
-    {
-      "files": [
-        "*.input.ts",
-        "*.type.ts"
-      ],
-      "rules": {
-        "max-lines": "off"
-      }
-    },
-    {
-      "files": [
-        "*.resolver.ts"
-      ],
-      "rules": {
-        "max-params": "off"
-      }
-    }
-  ]
+  }
 }

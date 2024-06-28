@@ -1,4 +1,4 @@
-import { Schedule } from '@prisma/client';
+import { Schedule, Task } from '@prisma/client';
 import { Service } from 'typedi';
 import { prisma } from '../db/prisma-client';
 
@@ -35,15 +35,15 @@ export class ScheduleDbDataSource {
         OR: [
           {
             start_time: {
-              lte: end_time, 
+              lte: end_time,
             },
             end_time: {
-              gte: start_time, 
+              gte: start_time,
             },
           },
         ],
       },
     });
   }
-  
+
 }

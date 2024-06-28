@@ -14,6 +14,7 @@ import { AccountResolver } from './graphql/account/account.resolver';
 import { AgentResolver } from './graphql/agent/agent.resolver';
 import { ScheduleResolver } from './graphql/schedule/schedule.resolver';
 import depthLimit from 'graphql-depth-limit';
+import { TaskResolver } from './graphql/task/task.resolver';
 
 const initializeDatabase = async (): Promise<void> => {
   try {
@@ -27,7 +28,7 @@ const initializeDatabase = async (): Promise<void> => {
 
 const initializeServer = async (): Promise<void> => {
   const schema = await buildSchema({
-    resolvers: [AccountResolver, AgentResolver, ScheduleResolver],
+    resolvers: [AccountResolver, AgentResolver, ScheduleResolver, TaskResolver],
     container: Container,
   });
 

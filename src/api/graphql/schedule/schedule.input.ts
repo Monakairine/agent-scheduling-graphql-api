@@ -1,5 +1,5 @@
 import { InputType, Field } from 'type-graphql';
-import { CreateScheduleModel, ScheduleModel } from '../../../domain/model/schedule.model';
+import { CreateScheduleModel, ScheduleModel, UpdateScheduleModel } from '../../../domain/model/schedule.model';
 
 @InputType()
 export class CreateScheduleInput implements CreateScheduleModel {
@@ -18,8 +18,20 @@ export class CreateScheduleInput implements CreateScheduleModel {
 
 
 @InputType()
-export class UpdateScheduleInput extends CreateScheduleInput implements ScheduleModel{
+export class UpdateScheduleInput implements UpdateScheduleModel {
   @Field()
   id!: string;
+
+  @Field({ nullable: true })
+  account_id?: number;
+
+  @Field({ nullable: true })
+  agent_id?: number;
+
+  @Field({ nullable: true })
+  start_time?: Date;
+
+  @Field({ nullable: true })
+  end_time?: Date;
 }
 
