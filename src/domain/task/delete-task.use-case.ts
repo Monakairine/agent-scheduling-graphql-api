@@ -12,7 +12,7 @@ export class DeleteTaskUseCase {
       await this.taskDbDataSource.delete(id);
       return 'Task deleted';
     } catch (error) {
-      throw new Error(`Failed to delete schedule`);
+      throw new Error(`Failed to delete task`);
     }
   }
 
@@ -20,7 +20,7 @@ export class DeleteTaskUseCase {
   private async ensureScheduleExists(id: string): Promise<void> {
     const schedule = await this.taskDbDataSource.findById(id);
     if (!schedule) {
-      throw new Error(`Schedule not found`);
+      throw new Error(`Task not found`);
     }
   }
 }
