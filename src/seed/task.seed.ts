@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, TaskEnum } from '@prisma/client';
 import { Service } from 'typedi';
-import { TaskEnum } from '../domain/model/task.model';
 
 @Service()
 export class TaskSeeds {

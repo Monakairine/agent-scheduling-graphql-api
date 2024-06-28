@@ -39,17 +39,7 @@
       }
     ],
     "@typescript-eslint/naming-convention": "off",
-    "@typescript-eslint/indent": [
-      "error",
-      2,
-      {
-        "ignoredNodes": [
-          "FunctionExpression > .params[decorators.length > 0]",
-          "FunctionExpression > .params > :matches(Decorator, :not(:first-child))",
-          "ClassBody.body > PropertyDefinition[decorators.length > 0] > .key"
-        ]
-      }
-    ],
+    "@typescript-eslint/indent": "error",
     "max-classes-per-file": "off",
     "arrow-parens": [
       2,
@@ -125,35 +115,5 @@
     "sonarjs/no-inverted-boolean-check": [
       "error"
     ]
-  },
-  "overrides": [
-    {
-      "files": [
-        "*.entity.ts",
-        "*.entity.js",
-        "*.model.js",
-        "*.model.ts"
-      ],
-      "rules": {
-        "import/no-cycle": "off"
-      }
-    },
-    {
-      "files": [
-        "*.input.ts",
-        "*.type.ts"
-      ],
-      "rules": {
-        "max-lines": "off"
-      }
-    },
-    {
-      "files": [
-        "*.resolver.ts"
-      ],
-      "rules": {
-        "max-params": "off"
-      }
-    }
-  ]
+  }
 }

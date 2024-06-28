@@ -43,12 +43,12 @@ model Task {
   schedule_id String
   start_time  DateTime
   duration    Int
-  type        TaskType
+  type        TaskEnum
   schedule    Schedule @relation("ScheduleTasks", fields: [schedule_id], references: [id])
   account     Account  @relation(fields: [account_id], references: [id])
 }
 
-enum TaskType {
+enum TaskEnum {
   break
   work
 }
