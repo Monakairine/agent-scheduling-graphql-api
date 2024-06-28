@@ -27,7 +27,6 @@ export class TaskResolver {
     return this.findTaskUseCase.exec(id);
   }
 
-
   @Query(() => [TaskType], { description: 'Get all tasks' })
   listTasks(): Promise<TaskModel[]> {
     return this.listTasksUseCase.exec();
