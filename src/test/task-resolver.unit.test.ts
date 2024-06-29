@@ -1,0 +1,118 @@
+import { expect } from 'chai';
+import sinon from 'sinon';
+import { CreateTaskUseCase } from '../../src/domain/task/create-task.use-case';
+import { TaskDbDataSource } from '../../src/data/source/task.db.datasource';
+import { ScheduleDbDataSource } from '../../src/data/source/schedule.db.datasource';
+import { AccountDbDataSource } from '../../src/data/source/account.db.datasource';
+import { TaskModel } from '../../src/domain/model/task.model';
+import { TaskEnum } from '@prisma/client';
+
+describe('CreateTaskUseCase Unit Tests', () => {
+  let createTaskUseCase: CreateTaskUseCase;
+  let taskDbDataSource: sinon.SinonStubbedInstance<TaskDbDataSource>;
+  let scheduleDbDataSource: sinon.SinonStubbedInstance<ScheduleDbDataSource>;
+  let accountDbDataSource: sinon.SinonStubbedInstance<AccountDbDataSource>;
+
+  beforeEach(() => {
+    taskDbDataSource = sinon.createStubInstance(TaskDbDataSource);
+    scheduleDbDataSource = sinon.createStubInstance(ScheduleDbDataSource);
+    accountDbDataSource = sinon.createStubInstance(AccountDbDataSource);
+
+    createTaskUseCase = new CreateTaskUseCase(taskDbDataSource, scheduleDbDataSource, accountDbDataSource);
+  });
+
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  describe('exec', () => {
+    it('should create a new task', async () => {
+      const newTask: TaskModel = { id: '1', account_id: 1, schedule_id: 'schedule-1', start_time: new Date(), duration: 60, type: TaskEnum.work };
+      taskDbDataSource.create.resolves(newTask);
+      accountDbDataSource.findById.resolves({ id: 1, name: 'Account 1' });
+      scheduleDbDataSource.findById.resolves({ id: 'schedule-1', account_id: 1, agent_id: 1, start_time: new Date(), end_time: new Date() });
+      taskDbDataSource.findOverlappingTasks.resolves([]);
+
+      const result = await createTaskUseCase.exec({
+        account_id: 1,
+        schedule_id: 'schedule-1',
+        start_time: new Date(),
+        duration: 60,
+        type: TaskEnum.work,
+      });
+
+      expect(result).to.deep.equal(newTask);
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.create, sinon.match.any);
+    });
+
+    it('should throw an error if there is an overlapping task', async () => {
+      accountDbDataSource.findById.resolves({ id: 1, name: 'Account 1' });
+      scheduleDbDataSource.findById.resolves({ id: 'schedule-1', account_id: 1, agent_id: 1, start_time: new Date(), end_time: new Date() });
+      taskDbDataSource.findOverlappingTasks.resolves([{} as TaskModel]);
+
+      try {
+        await createTaskUseCase.exec({
+          account_id: 1,
+          schedule_id: 'schedule-1',
+          start_time: new Date(),
+          duration: 60,
+          type: TaskEnum.work,
+        });
+      } catch (error: any) {
+        expect(error.message).to.equal('There is an overlapping task for the same schedule and account');
+      }
+    });
+
+    it('should throw an error if the account does not exist', async () => {
+      accountDbDataSource.findById.resolves(null);
+
+      try {
+        await createTaskUseCase.exec({
+          account_id: 1,
+          schedule_id: 'schedule-1',
+          start_time: new Date(),
+          duration: 60,
+          type: TaskEnum.work,
+        });
+      } catch (error: any) {
+        expect(error.message).to.equal('Account not found');
+      }
+    });
+
+    it('should throw an error if the schedule does not exist', async () => {
+      accountDbDataSource.findById.resolves({ id: 1, name: 'Account 1' });
+      scheduleDbDataSource.findById.resolves(null);
+
+      try {
+        await createTaskUseCase.exec({
+          account_id: 1,
+          schedule_id: 'nonexistent-schedule',
+          start_time: new Date(),
+          duration: 60,
+          type: TaskEnum.work,
+        });
+      } catch (error: any) {
+        expect(error.message).to.equal('Schedule not found');
+      }
+    });
+
+    it('should throw an error if task creation fails', async () => {
+      accountDbDataSource.findById.resolves({ id: 1, name: 'Account 1' });
+      scheduleDbDataSource.findById.resolves({ id: 'schedule-1', account_id: 1, agent_id: 1, start_time: new Date(), end_time: new Date() });
+      taskDbDataSource.findOverlappingTasks.resolves([]);
+      taskDbDataSource.create.rejects(new Error('Database error'));
+
+      try {
+        await createTaskUseCase.exec({
+          account_id: 1,
+          schedule_id: 'schedule-1',
+          start_time: new Date(),
+          duration: 60,
+          type: TaskEnum.work,
+        });
+      } catch (error: any) {
+        expect(error.message).to.equal('Failed to create task');
+      }
+    });
+  });
+});
