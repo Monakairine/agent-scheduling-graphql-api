@@ -7,12 +7,12 @@ const serverUrl = `http://localhost:${process.env.PORT}`;
 
 describe('ScheduleResolver Integration Tests', () => {
 
-  let accountId: number;
-  let agentId: number;
+  let account_id: number;
+  let agent_id: number;
 
   beforeEach(async () => {
-    accountId = (await createTestAccounts(1))[0].id;
-    agentId = (await createTestAgents(1))[0].id;
+    account_id = (await createTestAccounts(1))[0].id;
+    agent_id = (await createTestAgents(1))[0].id;
   });
 
 
@@ -32,8 +32,8 @@ describe('ScheduleResolver Integration Tests', () => {
 
     await prisma.schedule.createMany({
       data: [
-        { id: '1', account_id: accountId, agent_id: agentId, start_time: new Date(), end_time: new Date(new Date().getTime() + 3600000) },
-        { id: '2', account_id: accountId, agent_id: agentId, start_time: new Date(), end_time: new Date(new Date().getTime() + 3600000) },
+        { id: '1', account_id, agent_id, start_time: new Date(), end_time: new Date(new Date().getTime() + 3600000) },
+        { id: '2', account_id, agent_id, start_time: new Date(), end_time: new Date(new Date().getTime() + 3600000) },
       ],
     });
 
@@ -71,8 +71,8 @@ describe('ScheduleResolver Integration Tests', () => {
 
     const variables = {
       data: {
-        account_id: accountId,
-        agent_id: agentId,
+        account_id,
+        agent_id,
         start_time: new Date(),
         end_time: new Date(new Date().getTime() + 3600000), // 1 hour later
       },
@@ -103,8 +103,8 @@ describe('ScheduleResolver Integration Tests', () => {
 
     const variables = {
       data: {
-        account_id: accountId,
-        agent_id: agentId,
+        account_id,
+        agent_id,
         start_time: new Date(),
         end_time: new Date(new Date().getTime() - 3600000), // 1 hour earlier
       },
@@ -123,8 +123,8 @@ describe('ScheduleResolver Integration Tests', () => {
     // Create an existing schedule
     await prisma.schedule.create({
       data: {
-        account_id: accountId,
-        agent_id: agentId,
+        account_id,
+        agent_id,
         start_time: new Date(),
         end_time: new Date(new Date().getTime() + 7200000),
       },
@@ -144,8 +144,8 @@ describe('ScheduleResolver Integration Tests', () => {
 
     const variables = {
       data: {
-        account_id: accountId,
-        agent_id: agentId,
+        account_id,
+        agent_id,
         start_time: new Date(),
         end_time: new Date(new Date().getTime() + 10800000),
       },
@@ -162,8 +162,8 @@ describe('ScheduleResolver Integration Tests', () => {
   it('deleteSchedule - should delete a schedule', async () => {
     const schedule = await prisma.schedule.create({
       data: {
-        account_id: accountId,
-        agent_id: agentId,
+        account_id,
+        agent_id,
         start_time: new Date(),
         end_time: new Date(new Date().getTime() + 10800000),
       },
