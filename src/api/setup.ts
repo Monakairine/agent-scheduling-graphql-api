@@ -1,22 +1,21 @@
-/* eslint-disable import/first */
-/* eslint-disable no-console */
 import 'reflect-metadata';
 import * as dotenv from 'dotenv';
-
 dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
 
-// Importing this later to make sure env is configured before 
-import { ApolloServer } from 'apollo-server';
+// Importando depois de configurar dotenv
 import { buildSchema } from 'type-graphql';
 import { Container } from 'typedi';
+import depthLimit from 'graphql-depth-limit';
+import * as path from 'node:path';
 import { prisma } from '../data/db/prisma-client';
 import { AccountResolver } from './graphql/account/account.resolver';
 import { AgentResolver } from './graphql/agent/agent.resolver';
 import { ScheduleResolver } from './graphql/schedule/schedule.resolver';
-import depthLimit from 'graphql-depth-limit';
 import { TaskResolver } from './graphql/task/task.resolver';
-import * as path from 'node:path';
-
+import { ApolloServer } from '@apollo/server';
+import { expressMiddleware } from '@apollo/server/express4';
+import express, { Request, Response } from 'express';
+import { json } from 'body-parser';
 
 const initializeDatabase = async (): Promise<void> => {
   try {
@@ -37,16 +36,23 @@ const initializeServer = async (): Promise<void> => {
 
   const server = new ApolloServer({
     schema,
-    context: ({ req }) => ({
+    validationRules: [depthLimit(5)],
+  });
+
+  await server.start();
+
+  const app = express();
+  app.use('/graphql', json(), expressMiddleware(server, {
+    context: async ({ req }: { req: Request, res: Response }) => ({
       token: req.headers.authorization,
       prisma,
     }),
-    validationRules: [depthLimit(5)],
-    introspection: process.env.NODE_ENV !== 'production',
-  });
+  }));
 
-  const { url } = await server.listen({ port: process.env.PORT });
-  console.log(`🚀 Server ready at ${url}`);
+  const port = process.env.PORT || 4001;
+  app.listen({ port }, () =>
+    console.log(`🚀 Server ready at http://localhost:${port}/graphql`)
+  );
 };
 
 export const setup = async (): Promise<void> => {
