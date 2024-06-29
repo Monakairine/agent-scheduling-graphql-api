@@ -6,6 +6,7 @@ import { ScheduleDbDataSource } from '../../src/data/source/schedule.db.datasour
 import { AccountDbDataSource } from '../../src/data/source/account.db.datasource';
 import { TaskModel } from '../../src/domain/model/task.model';
 import { TaskEnum } from '@prisma/client';
+import { DeleteTaskUseCase } from '../domain/task/delete-task.use-case';
 
 describe('CreateTaskUseCase Unit Tests', () => {
   let createTaskUseCase: CreateTaskUseCase;
@@ -113,6 +114,64 @@ describe('CreateTaskUseCase Unit Tests', () => {
       } catch (error: any) {
         expect(error.message).to.equal('Failed to create task');
       }
+    });
+  });
+});
+
+
+describe('DeleteTaskUseCase Unit Tests', () => {
+  let deleteTaskUseCase: DeleteTaskUseCase;
+  let taskDbDataSource: sinon.SinonStubbedInstance<TaskDbDataSource>;
+
+  beforeEach(() => {
+    taskDbDataSource = sinon.createStubInstance(TaskDbDataSource);
+    deleteTaskUseCase = new DeleteTaskUseCase(taskDbDataSource);
+  });
+
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  describe('exec', () => {
+    it('should delete a task successfully', async () => {
+      const task_id = '1';
+      taskDbDataSource.findById.resolves({ id: task_id, account_id: 1, schedule_id: 'id', start_time: new Date(), duration: 60, type: TaskEnum.work });
+      taskDbDataSource.delete.resolves();
+
+      const result = await deleteTaskUseCase.exec(task_id);
+
+      expect(result).to.equal('Task deleted');
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, task_id);
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.delete, task_id);
+    });
+
+    it('should throw an error if the task does not exist', async () => {
+      const task_id = 'aaa';
+      taskDbDataSource.findById.resolves(null);
+
+      try {
+        await deleteTaskUseCase.exec(task_id);
+      } catch (error: any) {
+        expect(error.message).to.equal('Task not found');
+      }
+
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, task_id);
+      sinon.assert.notCalled(taskDbDataSource.delete);
+    });
+
+    it('should throw an error if task deletion fails', async () => {
+      const task_id = '1';
+      taskDbDataSource.findById.resolves({ id: task_id, account_id: 1, schedule_id: 'id', start_time: new Date(), duration: 60, type: TaskEnum.work });
+      taskDbDataSource.delete.rejects(new Error('Database error'));
+
+      try {
+        await deleteTaskUseCase.exec(task_id);
+      } catch (error: any) {
+        expect(error.message).to.equal('Failed to delete task');
+      }
+
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, task_id);
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.delete, task_id);
     });
   });
 });
