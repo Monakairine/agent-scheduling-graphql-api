@@ -1,6 +1,7 @@
 import { Schedule, Task } from '@prisma/client';
 import { Service } from 'typedi';
 import { prisma } from '../db/prisma-client';
+import { UpdateScheduleModel } from '../../domain/model/schedule.model';
 
 @Service()
 export class ScheduleDbDataSource {
@@ -8,9 +9,9 @@ export class ScheduleDbDataSource {
     return prisma.schedule.create({ data });
   }
 
-  async update(id: string, data: { start_time?: Date; end_time?: Date }): Promise<Schedule> {
+  async update(data: UpdateScheduleModel): Promise<Schedule> {
     return prisma.schedule.update({
-      where: { id },
+      where: { id: data.id },
       data,
     });
   }
