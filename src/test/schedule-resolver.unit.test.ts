@@ -6,6 +6,7 @@ import { AgentDbDataSource } from '../../src/data/source/agent.db.datasource';
 import { AccountDbDataSource } from '../../src/data/source/account.db.datasource';
 import { ScheduleModel } from '../../src/domain/model/schedule.model';
 import { ListSchedulesUseCase } from '../domain/schedule/list-schedule.use-case';
+import { DeleteScheduleUseCase } from '../domain/schedule/delete-schedule.use-case';
 
 describe('ScheduleResolver - CreateScheduleUseCase Unit Tests', () => {
   let createScheduleUseCase: CreateScheduleUseCase;
@@ -117,6 +118,7 @@ describe('ScheduleResolver - ListSchedulesUseCase Unit Tests', () => {
 
       const result = await listSchedulesUseCase.exec();
 
+      expect(result).to.have.lengthOf(2);
       expect(result).to.deep.equal(fakeSchedules);
       sinon.assert.calledOnce(scheduleDbDataSource.findAll);
     });
@@ -132,3 +134,66 @@ describe('ScheduleResolver - ListSchedulesUseCase Unit Tests', () => {
     });
   });
 });
+
+describe('ScheduleResolver - DeleteScheduleUseCase Unit Tests', () => {
+  let deleteScheduleUseCase: DeleteScheduleUseCase;
+  let scheduleDbDataSource: sinon.SinonStubbedInstance<ScheduleDbDataSource>;
+
+  beforeEach(() => {
+    scheduleDbDataSource = sinon.createStubInstance(ScheduleDbDataSource);
+    deleteScheduleUseCase = new DeleteScheduleUseCase(scheduleDbDataSource);
+  });
+
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  describe('exec', () => {
+    it('should delete a schedule successfully', async () => {
+      const scheduleId = '1';
+      const existingSchedule: ScheduleModel = { id: scheduleId, account_id: 1, agent_id: 1, start_time: new Date(), end_time: new Date() };
+
+      scheduleDbDataSource.findById.resolves(existingSchedule);
+      scheduleDbDataSource.delete.resolves();
+
+      const result = await deleteScheduleUseCase.exec(scheduleId);
+
+      expect(result).to.equal('Schedule deleted');
+      sinon.assert.calledOnceWithExactly(scheduleDbDataSource.findById, scheduleId);
+      sinon.assert.calledOnceWithExactly(scheduleDbDataSource.delete, scheduleId);
+    });
+
+    it('should throw an error if the schedule does not exist', async () => {
+      const scheduleId = 'aaa';
+
+      scheduleDbDataSource.findById.resolves(null);
+
+      try {
+        await deleteScheduleUseCase.exec(scheduleId);
+      } catch (error: any) {
+        expect(error.message).to.equal('Schedule not found');
+      }
+
+      sinon.assert.calledOnceWithExactly(scheduleDbDataSource.findById, scheduleId);
+      sinon.assert.notCalled(scheduleDbDataSource.delete);
+    });
+
+    it('should throw an error if schedule deletion fails', async () => {
+      const scheduleId = '1';
+      const existingSchedule: ScheduleModel = { id: scheduleId, account_id: 1, agent_id: 1, start_time: new Date(), end_time: new Date() };
+
+      scheduleDbDataSource.findById.resolves(existingSchedule);
+      scheduleDbDataSource.delete.rejects(new Error('Database error'));
+
+      try {
+        await deleteScheduleUseCase.exec(scheduleId);
+      } catch (error: any) {
+        expect(error.message).to.equal('Failed to delete schedule');
+      }
+
+      sinon.assert.calledOnceWithExactly(scheduleDbDataSource.findById, scheduleId);
+      sinon.assert.calledOnceWithExactly(scheduleDbDataSource.delete, scheduleId);
+    });
+  });
+});
+
