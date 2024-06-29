@@ -8,6 +8,7 @@ import { CreateScheduleUseCase } from '../../../domain/schedule/create-schedule.
 import { DeleteScheduleUseCase } from '../../../domain/schedule/delete-schedule.use-case';
 import { ListSchedulesUseCase } from '../../../domain/schedule/list-schedule.use-case';
 import { UpdateScheduleUseCase } from '../../../domain/schedule/update-schedule.use-case';
+import { FindScheduleUseCase } from '../../../domain/schedule/find-schedule.use-case';
 
 @Service()
 @Resolver()
@@ -17,11 +18,17 @@ export class ScheduleResolver {
     private readonly updateScheduleUseCase: UpdateScheduleUseCase,
     private readonly deleteScheduleUseCase: DeleteScheduleUseCase,
     private readonly listSchedulesUseCase: ListSchedulesUseCase,
-  ) {}
+    private readonly findScheduleUseCase: FindScheduleUseCase
+  ) { }
 
   @Query(() => [ScheduleType], { description: 'Get all schedules' })
   listSchedules(): Promise<ScheduleType[]> {
     return this.listSchedulesUseCase.exec();
+  }
+
+  @Query(() => ScheduleType, { description: 'Get a schedule by its id' })
+  findSchedule(@Arg('id') id: string): Promise<ScheduleType> {
+    return this.findScheduleUseCase.exec(id);
   }
 
   @Mutation(() => ScheduleType, { description: 'Create a new schedule' })

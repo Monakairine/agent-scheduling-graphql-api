@@ -78,6 +78,9 @@ type Mutation {
 }
 
 type Query {
+  """Get a schedule by its id"""
+  findSchedule(id: String!): ScheduleType!
+
   """Get a task by its id"""
   findTask(id: String!): TaskType!
 

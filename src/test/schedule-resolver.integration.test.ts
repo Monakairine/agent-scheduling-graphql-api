@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import request from 'supertest';
 import { prisma } from '../../src/data/db/prisma-client';
 import { offsetDateByHours, createTestAccounts, createTestAgents } from './test.utils';
+import { ScheduleModel } from '../domain/model/schedule.model';
 
 const serverUrl = `http://localhost:${process.env.PORT}`;
 
@@ -117,7 +118,6 @@ describe('ScheduleResolver - Integration Tests', () => {
     expect(response.body.errors[0].message).to.equal('End time must be after start time');
   });
 
-
   it('createSchedule - should throw an error if there is an overlapping schedule', async () => {
 
     await prisma.schedule.create({
@@ -156,7 +156,6 @@ describe('ScheduleResolver - Integration Tests', () => {
     expect(response.body.errors).to.exist;
     expect(response.body.errors[0].message).to.equal('There is an overlapping schedule for the same agent and account');
   });
-
 
   it('deleteSchedule - should delete a schedule', async () => {
     const schedule = await prisma.schedule.create({
@@ -390,6 +389,48 @@ describe('ScheduleResolver - Integration Tests', () => {
     expect(response.status).to.equal(200);
     expect(response.body.errors).to.exist;
     expect(response.body.errors[0].message).to.equal('Account not found');
+  });
+
+  it('findSchedule - should find a schedule by id', async () => {
+
+    const scheduleData: ScheduleModel = {
+      id: '1',
+      account_id,
+      agent_id,
+      start_time: new Date(),
+      end_time: offsetDateByHours(new Date(), 1),
+    };
+
+    const createdSchedule = await prisma.schedule.create({
+      data: scheduleData,
+    });
+
+    const query = `
+      query FindSchedule($id: String!) {
+        findSchedule(id: $id) {
+          id
+          account_id
+          agent_id
+          start_time
+          end_time
+        }
+      }
+    `;
+
+    const variables = { id: createdSchedule.id };
+
+    const response = await request(serverUrl).post('/graphql').send({ query, variables });
+
+    expect(response.status).to.equal(200);
+    const foundSchedule = response.body.data.findSchedule;
+
+    expect(foundSchedule).to.deep.equal({
+      id: createdSchedule.id,
+      account_id: createdSchedule.account_id,
+      agent_id: createdSchedule.agent_id,
+      start_time: createdSchedule.start_time.toISOString(),
+      end_time: createdSchedule.end_time.toISOString(),
+    });
   });
 });
 
