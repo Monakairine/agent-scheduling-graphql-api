@@ -3,9 +3,9 @@ import { AccountModel } from '../../../domain/model/account.model';
 
 @ObjectType()
 export class AccountType implements AccountModel {
-  @Field(() => ID, { description: 'User id' })
+  @Field({ description: 'Account id' })
   id!: number;
 
-  @Field({ description: 'User name' })
+  @Field({ description: 'Account name' })
   name!: string;
 }

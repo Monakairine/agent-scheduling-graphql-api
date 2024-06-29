@@ -4,10 +4,10 @@
 # -----------------------------------------------
 
 type AccountType {
-  """User id"""
-  id: ID!
+  """Account id"""
+  id: Float!
 
-  """User name"""
+  """Account name"""
   name: String!
 }
 
