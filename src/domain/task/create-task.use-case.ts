@@ -18,22 +18,15 @@ export class CreateTaskUseCase {
     await this.ensureNoOverlappingTasks(data.account_id, data.schedule_id, data.start_time, data.duration);
 
     try {
-      return await this.taskDbDataSource.create({
-        account_id: data.account_id,
-        schedule_id: data.schedule_id,
-        start_time: data.start_time,
-        duration: data.duration,
-        type: data.type,
-      });
+      return await this.taskDbDataSource.create(data);
     } catch (error) {
-      throw new Error(`Failed to create task: ${error}`);
+      throw new Error(`Failed to create task`);
     }
   }
 
 
   private async ensureNoOverlappingTasks(account_id: number, schedule_id: string, start_time: Date, duration: number): Promise<void> {
-    const end_time = new Date(start_time.getTime() + duration * 60000); // Assume duration is in minutes
-    const overlappingTasks = await this.taskDbDataSource.findOverlappingTasks(account_id, schedule_id, start_time, end_time);
+    const overlappingTasks = await this.taskDbDataSource.findOverlappingTasks(account_id, schedule_id, start_time, duration);
     if (overlappingTasks.length > 0) {
       throw new Error('There is an overlapping task for the same schedule and account');
     }

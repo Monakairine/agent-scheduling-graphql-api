@@ -7,7 +7,7 @@ import { UpdateAgentUseCase } from '../domain/agent/update-agent.use-case';
 import { DeleteAgentUseCase } from '../domain/agent/delete-agent.use-case';
 import { AgentResolver } from '../api/graphql/agent/agent.resolver';
 
-describe('AgentResolver Unit Tests', () => {
+describe('AgentResolver - Unit Tests', () => {
   let agentResolver: AgentResolver;
   let listAgentsUseCase: sinon.SinonStubbedInstance<ListAgentsUseCase>;
   let createAgentUseCase: sinon.SinonStubbedInstance<CreateAgentUseCase>;
@@ -45,17 +45,6 @@ describe('AgentResolver Unit Tests', () => {
     sinon.assert.calledOnce(listAgentsUseCase.exec);
   });
 
-
-  it('should create an agent', async () => {
-    const newAgent: AgentModel = { id: 1, name: 'New Agent' };
-
-    createAgentUseCase.exec.resolves(newAgent);
-
-    const result = await agentResolver.createAgent('New Agent');
-
-    expect(result).to.deep.equal(newAgent);
-    sinon.assert.calledOnceWithExactly(createAgentUseCase.exec, 'New Agent');
-  });
 
   it('should create an agent', async () => {
     const newAgent: AgentModel = { id: 1, name: 'New Agent' };

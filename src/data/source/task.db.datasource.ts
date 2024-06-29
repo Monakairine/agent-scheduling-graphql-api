@@ -1,16 +1,17 @@
 import { Task, TaskEnum } from '@prisma/client';
 import { Service } from 'typedi';
 import { prisma } from '../db/prisma-client';
+import { CreateTaskModel, UpdateTaskModel } from '../../domain/model/task.model';
 
 @Service()
 export class TaskDbDataSource {
-  async create(data: { account_id: number; schedule_id: string; start_time: Date; duration: number; type: TaskEnum }): Promise<Task> {
+  async create(data: CreateTaskModel): Promise<Task> {
     return prisma.task.create({ data });
   }
 
-  async update(id: string, data: { start_time?: Date; duration?: number; type?: TaskEnum }): Promise<Task> {
+  async update(data: UpdateTaskModel): Promise<Task> {
     return prisma.task.update({
-      where: { id },
+      where: { id: data.id },
       data,
     });
   }
@@ -27,19 +28,25 @@ export class TaskDbDataSource {
     return prisma.task.findMany();
   }
 
-  async findOverlappingTasks(account_id: number, schedule_id: string, start_time: Date, end_time: Date): Promise<Task[]> {
-    return prisma.task.findMany({
+  async findOverlappingTasks(account_id: number, schedule_id: string, start_time: Date, duration: number): Promise<Task[]> {
+    const end_time = new Date(start_time.getTime() + duration * 60000);
+
+    return await prisma.task.findMany({
       where: {
-        account_id,
-        schedule_id,
-        start_time: {
-          lte: end_time,
-        },
-        AND: {
-          start_time: {
-            gte: start_time,
+        account_id: account_id,
+        schedule_id: schedule_id,
+        AND: [
+          {
+            start_time: {
+              lt: end_time,
+            },
           },
-        },
+          {
+            start_time: {
+              gt: new Date(start_time.getTime() - duration * 60000),
+            },
+          },
+        ],
       },
     });
   }

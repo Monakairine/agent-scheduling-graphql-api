@@ -3,9 +3,13 @@ import { AccountModel } from "../domain/model/account.model";
 import { AgentModel } from "../domain/model/agent.model";
 import { ScheduleModel } from "../domain/model/schedule.model";
 
-export async function createTestAccounts(numberOfAccounts: number): Promise<AccountModel[]> {
+export function offsetDateByHours(date: Date, hours: number): Date {
+  return new Date(date.getTime() + hours * 60 * 60 * 1000);
+}
 
-  const accountData = Array.from({ length: numberOfAccounts }, (_, i) => ({
+export async function createTestAccounts(total_accounts: number): Promise<AccountModel[]> {
+
+  const accountData = Array.from({ length: total_accounts }, (_, i) => ({
     name: `account ${i + 1}`,
   }));
 
@@ -16,8 +20,8 @@ export async function createTestAccounts(numberOfAccounts: number): Promise<Acco
   return prisma.account.findMany();
 }
 
-export async function createTestAgents(numberOfAgents: number): Promise<AgentModel[]> {
-  const agentData = Array.from({ length: numberOfAgents }, (_, i) => ({
+export async function createTestAgents(total_agents: number): Promise<AgentModel[]> {
+  const agentData = Array.from({ length: total_agents }, (_, i) => ({
     name: `Agent ${i + 1}`,
   }));
 
@@ -28,10 +32,10 @@ export async function createTestAgents(numberOfAgents: number): Promise<AgentMod
   return prisma.agent.findMany();
 }
 
-export async function createTestSchedules(numberOfSchedules: number, accountId: number, agentId: number): Promise<ScheduleModel[]> {
-  const scheduleData = Array.from({ length: numberOfSchedules }, (_, i) => ({
-    account_id: accountId,
-    agent_id: agentId,
+export async function createTestSchedules(total_schedules: number, account_id: number, agent_id: number): Promise<ScheduleModel[]> {
+  const scheduleData = Array.from({ length: total_schedules }, (_, i) => ({
+    account_id,
+    agent_id,
     start_time: new Date(Date.now() + i * 3600000),
     end_time: new Date(Date.now() + (i + 1) * 3600000),
   }));
@@ -42,8 +46,8 @@ export async function createTestSchedules(numberOfSchedules: number, accountId: 
 
   return prisma.schedule.findMany({
     where: {
-      account_id: accountId,
-      agent_id: agentId,
+      account_id,
+      agent_id,
     },
   });
 }

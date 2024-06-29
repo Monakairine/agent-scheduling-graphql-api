@@ -9,14 +9,19 @@ export class UpdateTaskUseCase {
   ) { }
 
   async exec(data: UpdateTaskModel): Promise<TaskModel> {
+    await this.ensureTaskExists(data.id);
+
     try {
-      return await this.taskDbDataSource.update(data.id, {
-        start_time: data.start_time,
-        duration: data.duration,
-        type: data.type,
-      });
+      return await this.taskDbDataSource.update(data);
     } catch (error) {
-      throw new Error(`Failed to update task: ${error}`);
+      throw new Error(`Failed to update task`);
+    }
+  }
+
+  private async ensureTaskExists(id: string): Promise<void> {
+    const task = await this.taskDbDataSource.findById(id);
+    if (!task) {
+      throw new Error(`Task not found`);
     }
   }
 }

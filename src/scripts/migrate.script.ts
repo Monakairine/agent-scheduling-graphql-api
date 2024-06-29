@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import 'reflect-metadata';
 import { Container } from 'typedi';
 import Migration from '../data/db/migrate';

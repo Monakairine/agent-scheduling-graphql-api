@@ -1,7 +1,6 @@
 import * as dotenv from 'dotenv';
 
 dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
-console.log(process.env.DATABASE_URL)
 
 import { Service } from 'typedi';
 import { prisma } from './prisma-client';

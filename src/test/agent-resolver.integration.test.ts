@@ -1,14 +1,13 @@
 import { expect } from 'chai';
 import request from 'supertest';
 import { prisma } from '../data/db/prisma-client';
-import { AgentModel } from '../domain/model/agent.model';
 import { createTestAgents } from './test.utils';
 
 const serverUrl = `http://localhost:${process.env.PORT}`;
 
 describe('AgentResolver - Integration Tests', () => {
 
-  afterEach(async () => {
+  beforeEach(async () => {
     await prisma.agent.deleteMany();
   }
   );
@@ -19,9 +18,9 @@ describe('AgentResolver - Integration Tests', () => {
 
 
   it('listAgents - should list agents', async () => {
-    const totalFakeAgents = 5;
+    const total = 5;
 
-    await createTestAgents(totalFakeAgents);
+    const created = await createTestAgents(total);
 
     const query = `
       query {
@@ -31,18 +30,18 @@ describe('AgentResolver - Integration Tests', () => {
         }
       }
     `;
+
     const response = await request(serverUrl).post('/graphql').send({ query });
 
     expect(response.status).to.equal(200);
-    expect(response.body.data.listAgents).to.have.lengthOf(totalFakeAgents);
-    response.body.data.listAgents.forEach((agent: AgentModel, index: number) => {
-      expect(agent.name).to.equal(`Agent ${index + 1}`);
-    });
+    expect(response.body.data.listAgents).to.have.lengthOf(total);
+    expect(response.body.data.listAgents).to.deep.equal(created);
   });
+});
 
-  it('createAgent - should create an agent', async () => {
+it('createAgent - should create an agent', async () => {
 
-    const query = `
+  const query = `
       mutation CreateAgent($name: String!) {
         createAgent(name: $name) {
           id
@@ -50,17 +49,17 @@ describe('AgentResolver - Integration Tests', () => {
         }
       }
     `;
-    const variables = { name: 'New Agent' };
-    const response = await request(serverUrl).post('/graphql').send({ query, variables });
 
-    expect(response.status).to.equal(200);
-    const createdAgent = response.body.data.createAgent;
+  const variables = { name: 'New Agent' };
+  const response = await request(serverUrl).post('/graphql').send({ query, variables });
 
-    expect(createdAgent).to.have.property('id');
-    expect(createdAgent.name).to.equal('New Agent');
+  expect(response.status).to.equal(200);
+  const createdAgent = response.body.data.createAgent;
 
-    const agentInDb = await prisma.agent.findUnique({ where: { id: createdAgent.id } });
-    expect(agentInDb).to.not.be.null;
-    expect(agentInDb?.name).to.equal('New Agent');
-  });
+  expect(createdAgent).to.have.property('id');
+  expect(createdAgent.name).to.equal('New Agent');
+
+  const agentInDb = await prisma.agent.findUnique({ where: { id: createdAgent.id } });
+  expect(agentInDb).to.not.be.null;
+  expect(agentInDb?.name).to.equal('New Agent');
 });
