@@ -1,7 +1,7 @@
 import { Task, TaskEnum } from '@prisma/client';
 import { Service } from 'typedi';
 import { prisma } from '../db/prisma-client';
-import { CreateTaskModel } from '../../domain/model/task.model';
+import { CreateTaskModel, UpdateTaskModel } from '../../domain/model/task.model';
 
 @Service()
 export class TaskDbDataSource {
@@ -9,9 +9,9 @@ export class TaskDbDataSource {
     return prisma.task.create({ data });
   }
 
-  async update(id: string, data: { start_time?: Date; duration?: number; type?: TaskEnum }): Promise<Task> {
+  async update(data: UpdateTaskModel): Promise<Task> {
     return prisma.task.update({
-      where: { id },
+      where: { id: data.id },
       data,
     });
   }

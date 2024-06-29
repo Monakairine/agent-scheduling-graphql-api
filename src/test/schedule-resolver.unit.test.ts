@@ -4,9 +4,11 @@ import { CreateScheduleUseCase } from '../../src/domain/schedule/create-schedule
 import { ScheduleDbDataSource } from '../../src/data/source/schedule.db.datasource';
 import { AgentDbDataSource } from '../../src/data/source/agent.db.datasource';
 import { AccountDbDataSource } from '../../src/data/source/account.db.datasource';
-import { ScheduleModel } from '../../src/domain/model/schedule.model';
+import { ScheduleModel, UpdateScheduleModel } from '../../src/domain/model/schedule.model';
 import { ListSchedulesUseCase } from '../domain/schedule/list-schedule.use-case';
 import { DeleteScheduleUseCase } from '../domain/schedule/delete-schedule.use-case';
+import { UpdateScheduleUseCase } from '../domain/schedule/update-schedule.use-case';
+import { offsetDateByHours } from './test.utils';
 
 describe('ScheduleResolver - CreateScheduleUseCase Unit Tests', () => {
   let createScheduleUseCase: CreateScheduleUseCase;
@@ -197,3 +199,118 @@ describe('ScheduleResolver - DeleteScheduleUseCase Unit Tests', () => {
   });
 });
 
+describe('ScheduleResolver - UpdateScheduleUseCase Unit Tests', () => {
+  let updateScheduleUseCase: UpdateScheduleUseCase;
+  let scheduleDbDataSource: sinon.SinonStubbedInstance<ScheduleDbDataSource>;
+  let agentDbDataSource: sinon.SinonStubbedInstance<AgentDbDataSource>;
+  let accountDbDataSource: sinon.SinonStubbedInstance<AccountDbDataSource>;
+
+  beforeEach(() => {
+    scheduleDbDataSource = sinon.createStubInstance(ScheduleDbDataSource);
+    agentDbDataSource = sinon.createStubInstance(AgentDbDataSource);
+    accountDbDataSource = sinon.createStubInstance(AccountDbDataSource);
+
+    updateScheduleUseCase = new UpdateScheduleUseCase(scheduleDbDataSource, accountDbDataSource, agentDbDataSource);
+  });
+
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  describe('exec', () => {
+    it('should update an existing schedule', async () => {
+      const existingSchedule: ScheduleModel = {
+        id: '1',
+        account_id: 1,
+        agent_id: 2,
+        start_time: new Date(),
+        end_time: offsetDateByHours(new Date(), 2),
+      };
+
+      const updateData: UpdateScheduleModel = {
+        id: '1',
+        end_time: offsetDateByHours(new Date(), 3),
+      };
+
+      const expectedSchedule: ScheduleModel = {
+        ...existingSchedule,
+        end_time: offsetDateByHours(new Date(), 3),
+      };
+
+      scheduleDbDataSource.findById.resolves(existingSchedule);
+      scheduleDbDataSource.update.resolves(expectedSchedule);
+      scheduleDbDataSource.findOverlappingSchedules.resolves([]);
+
+      const result = await updateScheduleUseCase.exec(updateData);
+
+      expect(result).to.deep.equal(expectedSchedule);
+      sinon.assert.calledOnceWithExactly(scheduleDbDataSource.findById, updateData.id);
+      sinon.assert.calledOnceWithExactly(scheduleDbDataSource.update, updateData);
+    });
+
+
+    it('should throw an error if the schedule does not exist', async () => {
+      scheduleDbDataSource.findById.resolves(null);
+
+      try {
+        await updateScheduleUseCase.exec({ id: 'aaa' } as UpdateScheduleModel);
+      } catch (error: any) {
+        expect(error.message).to.equal('Schedule not found');
+      }
+    });
+
+    it('should throw an error if end time is before start time', async () => {
+      const existingSchedule: ScheduleModel = {
+        id: '1',
+        account_id: 1,
+        agent_id: 1,
+        start_time: new Date(),
+        end_time: new Date(new Date().getTime() + 3600000),
+      };
+      const updateData: UpdateScheduleModel = {
+        id: '1',
+        start_time: new Date(),
+        end_time: new Date(new Date().getTime() - 7200000),
+      };
+
+      scheduleDbDataSource.findById.resolves(existingSchedule);
+
+      try {
+        await updateScheduleUseCase.exec(updateData);
+      } catch (error: any) {
+        expect(error.message).to.equal('End time must be after start time');
+      }
+    });
+
+    it('should throw an error if there is an overlapping schedule', async () => {
+      const existingSchedule: ScheduleModel = {
+        id: '1',
+        account_id: 1,
+        agent_id: 1,
+        start_time: new Date(),
+        end_time: new Date(new Date().getTime() + 3600000),
+      };
+      const overlappingSchedule: ScheduleModel = {
+        id: '2',
+        account_id: 1,
+        agent_id: 1,
+        start_time: new Date(),
+        end_time: new Date(new Date().getTime() + 3600000),
+      };
+      const updateData: UpdateScheduleModel = {
+        id: '1',
+        start_time: new Date(),
+        end_time: new Date(new Date().getTime() + 7200000),
+      };
+
+      scheduleDbDataSource.findById.resolves(existingSchedule);
+      scheduleDbDataSource.findOverlappingSchedules.resolves([overlappingSchedule]);
+
+      try {
+        await updateScheduleUseCase.exec(updateData);
+      } catch (error: any) {
+        expect(error.message).to.equal('There is an overlapping schedule for the same agent and account');
+      }
+    });
+  });
+});

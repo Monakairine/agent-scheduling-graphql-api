@@ -12,11 +12,7 @@ export class UpdateTaskUseCase {
     await this.ensureTaskExists(data.id);
 
     try {
-      return await this.taskDbDataSource.update(data.id, {
-        start_time: data.start_time,
-        duration: data.duration,
-        type: data.type,
-      });
+      return await this.taskDbDataSource.update(data);
     } catch (error) {
       throw new Error(`Failed to update task`);
     }
