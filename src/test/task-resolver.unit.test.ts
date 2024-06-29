@@ -4,11 +4,12 @@ import { CreateTaskUseCase } from '../../src/domain/task/create-task.use-case';
 import { TaskDbDataSource } from '../../src/data/source/task.db.datasource';
 import { ScheduleDbDataSource } from '../../src/data/source/schedule.db.datasource';
 import { AccountDbDataSource } from '../../src/data/source/account.db.datasource';
-import { TaskModel } from '../../src/domain/model/task.model';
+import { TaskModel, UpdateTaskModel } from '../../src/domain/model/task.model';
 import { TaskEnum } from '@prisma/client';
 import { DeleteTaskUseCase } from '../domain/task/delete-task.use-case';
 import { ListTasksUseCase } from '../domain/task/list-tasks.use-case';
 import { FindTaskUseCase } from '../domain/task/find-task.use-case';
+import { UpdateTaskUseCase } from '../domain/task/update-task.use-case';
 
 describe('TaskResolver - CreateTaskUseCase Unit Tests', () => {
   let createTaskUseCase: CreateTaskUseCase;
@@ -270,4 +271,78 @@ describe('TaskResolver - FindTaskUseCase Unit Tests', () => {
       sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, taskId);
     });
   });
+});
+
+describe('TaskResolver - UpdateTaskUseCase Unit Tests', () => {
+  let updateTaskUseCase: UpdateTaskUseCase;
+  let taskDbDataSource: sinon.SinonStubbedInstance<TaskDbDataSource>;
+
+  beforeEach(() => {
+    taskDbDataSource = sinon.createStubInstance(TaskDbDataSource);
+    updateTaskUseCase = new UpdateTaskUseCase(taskDbDataSource);
+  });
+
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  describe('exec', () => {
+    it('should update a task successfully', async () => {
+      const taskId = '1';
+      const updatedTask: TaskModel = { id: taskId, account_id: 1, schedule_id: 'id', start_time: new Date(), duration: 60, type: TaskEnum.work };
+      const updateData: UpdateTaskModel = { id: taskId, start_time: new Date(), duration: 60, type: TaskEnum.work };
+
+      taskDbDataSource.findById.resolves(updatedTask);
+      taskDbDataSource.update.resolves(updatedTask);
+
+      const result = await updateTaskUseCase.exec(updateData);
+
+      expect(result).to.deep.equal(updatedTask);
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, taskId);
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.update, taskId, {
+        start_time: updateData.start_time,
+        duration: updateData.duration,
+        type: updateData.type,
+      });
+    });
+
+    it('should throw an error if the task does not exist', async () => {
+      const taskId = 'nonexistent-id';
+      const updateData: UpdateTaskModel = { id: taskId, start_time: new Date(), duration: 60, type: TaskEnum.work };
+
+      taskDbDataSource.findById.resolves(null);
+
+      try {
+        await updateTaskUseCase.exec(updateData);
+      } catch (error: any) {
+        expect(error.message).to.equal('Task not found');
+      }
+
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, taskId);
+      sinon.assert.notCalled(taskDbDataSource.update);
+    });
+
+    it('should throw an error if task update fails', async () => {
+      const taskId = '1';
+      const updateData: UpdateTaskModel = { id: taskId, start_time: new Date(), duration: 60, type: TaskEnum.work };
+
+      taskDbDataSource.findById.resolves({ id: taskId, account_id: 1, schedule_id: 'id', start_time: new Date(), duration: 60, type: TaskEnum.work });
+      taskDbDataSource.update.rejects(new Error('Database error'));
+
+      try {
+        await updateTaskUseCase.exec(updateData);
+      } catch (error: any) {
+        expect(error.message).to.equal('Failed to update task');
+      }
+
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, taskId);
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.update, taskId, {
+        start_time: updateData.start_time,
+        duration: updateData.duration,
+        type: updateData.type,
+      });
+    });
+  });
+
+
 });
