@@ -5,7 +5,7 @@ import { createTestAccounts, createTestAgents } from './test.utils';
 
 const serverUrl = `http://localhost:${process.env.PORT}`;
 
-describe('ScheduleResolver Integration Tests', () => {
+describe('ScheduleResolver - Integration Tests', () => {
 
   let account_id: number;
   let agent_id: number;

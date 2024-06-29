@@ -6,7 +6,7 @@ import { TaskEnum } from '@prisma/client';
 
 const serverUrl = `http://localhost:${process.env.PORT}`;
 
-describe('TaskResolver Integration Tests', () => {
+describe('TaskResolver - Integration Tests', () => {
 
   let account_id: number;
   let schedule_id: string;
@@ -32,8 +32,8 @@ describe('TaskResolver Integration Tests', () => {
   it('listTasks - should list all tasks', async () => {
     await prisma.task.createMany({
       data: [
-        { account_id, schedule_id, start_time: new Date(), duration: 60, type: 'work' },
-        { account_id, schedule_id, start_time: new Date(), duration: 30, type: 'break' },
+        { account_id, schedule_id, start_time: new Date(), duration: 60, type: TaskEnum.work },
+        { account_id, schedule_id, start_time: new Date(), duration: 30, type: TaskEnum.work },
       ],
     });
 

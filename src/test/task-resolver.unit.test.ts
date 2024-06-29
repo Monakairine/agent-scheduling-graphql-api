@@ -7,8 +7,10 @@ import { AccountDbDataSource } from '../../src/data/source/account.db.datasource
 import { TaskModel } from '../../src/domain/model/task.model';
 import { TaskEnum } from '@prisma/client';
 import { DeleteTaskUseCase } from '../domain/task/delete-task.use-case';
+import { ListTasksUseCase } from '../domain/task/list-tasks.use-case';
+import { FindTaskUseCase } from '../domain/task/find-task.use-case';
 
-describe('CreateTaskUseCase Unit Tests', () => {
+describe('TaskResolver - CreateTaskUseCase Unit Tests', () => {
   let createTaskUseCase: CreateTaskUseCase;
   let taskDbDataSource: sinon.SinonStubbedInstance<TaskDbDataSource>;
   let scheduleDbDataSource: sinon.SinonStubbedInstance<ScheduleDbDataSource>;
@@ -118,8 +120,7 @@ describe('CreateTaskUseCase Unit Tests', () => {
   });
 });
 
-
-describe('DeleteTaskUseCase Unit Tests', () => {
+describe('TaskResolver - DeleteTaskUseCase Unit Tests', () => {
   let deleteTaskUseCase: DeleteTaskUseCase;
   let taskDbDataSource: sinon.SinonStubbedInstance<TaskDbDataSource>;
 
@@ -172,6 +173,101 @@ describe('DeleteTaskUseCase Unit Tests', () => {
 
       sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, task_id);
       sinon.assert.calledOnceWithExactly(taskDbDataSource.delete, task_id);
+    });
+  });
+});
+
+describe('TaskResolver - ListTasksUseCase Unit Tests', () => {
+  let listTasksUseCase: ListTasksUseCase;
+  let taskDbDataSource: sinon.SinonStubbedInstance<TaskDbDataSource>;
+
+  beforeEach(() => {
+    taskDbDataSource = sinon.createStubInstance(TaskDbDataSource);
+    listTasksUseCase = new ListTasksUseCase(taskDbDataSource);
+  });
+
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  describe('exec', () => {
+    it('should list all tasks successfully', async () => {
+      const fakeTasks: TaskModel[] = [
+        { id: '1', account_id: 1, schedule_id: 'schedule-1', start_time: new Date(), duration: 60, type: TaskEnum.work },
+        { id: '2', account_id: 2, schedule_id: 'schedule-2', start_time: new Date(), duration: 30, type: TaskEnum.break },
+      ];
+
+      taskDbDataSource.findAll.resolves(fakeTasks);
+
+      const result = await listTasksUseCase.exec();
+
+      expect(result).to.deep.equal(fakeTasks);
+      sinon.assert.calledOnce(taskDbDataSource.findAll);
+    });
+
+    it('should throw an error if listing tasks fails', async () => {
+      taskDbDataSource.findAll.rejects(new Error('Database error'));
+
+      try {
+        await listTasksUseCase.exec();
+      } catch (error: any) {
+        expect(error.message).to.equal('Failed to list tasks');
+      }
+
+      sinon.assert.calledOnce(taskDbDataSource.findAll);
+    });
+  });
+});
+
+describe('TaskResolver - FindTaskUseCase Unit Tests', () => {
+  let findTaskUseCase: FindTaskUseCase;
+  let taskDbDataSource: sinon.SinonStubbedInstance<TaskDbDataSource>;
+
+  beforeEach(() => {
+    taskDbDataSource = sinon.createStubInstance(TaskDbDataSource);
+    findTaskUseCase = new FindTaskUseCase(taskDbDataSource);
+  });
+
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  describe('exec', () => {
+    it('should find a task successfully', async () => {
+      const taskId = '1';
+      const fakeTask: TaskModel = { id: taskId, account_id: 1, schedule_id: 'id', start_time: new Date(), duration: 60, type: TaskEnum.work };
+      taskDbDataSource.findById.resolves(fakeTask);
+
+      const result = await findTaskUseCase.exec(taskId);
+
+      expect(result).to.deep.equal(fakeTask);
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, taskId);
+    });
+
+    it('should throw an error if the task does not exist', async () => {
+      const taskId = 'aaa';
+      taskDbDataSource.findById.resolves(null);
+
+      try {
+        await findTaskUseCase.exec(taskId);
+      } catch (error: any) {
+        expect(error.message).to.equal('Task not found');
+      }
+
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, taskId);
+    });
+
+    it('should throw an error if there is a database error', async () => {
+      const taskId = '1';
+      taskDbDataSource.findById.rejects(new Error('Database error'));
+
+      try {
+        await findTaskUseCase.exec(taskId);
+      } catch (error: any) {
+        expect(error.message).to.equal('Database error');
+      }
+
+      sinon.assert.calledOnceWithExactly(taskDbDataSource.findById, taskId);
     });
   });
 });

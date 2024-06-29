@@ -7,7 +7,7 @@ import { AccountDbDataSource } from '../../src/data/source/account.db.datasource
 import { ScheduleModel } from '../../src/domain/model/schedule.model';
 import { ListSchedulesUseCase } from '../domain/schedule/list-schedule.use-case';
 
-describe('CreateScheduleUseCase Unit Tests', () => {
+describe('ScheduleResolver - CreateScheduleUseCase Unit Tests', () => {
   let createScheduleUseCase: CreateScheduleUseCase;
   let scheduleDbDataSource: sinon.SinonStubbedInstance<ScheduleDbDataSource>;
   let agentDbDataSource: sinon.SinonStubbedInstance<AgentDbDataSource>;
@@ -93,7 +93,7 @@ describe('CreateScheduleUseCase Unit Tests', () => {
 
 });
 
-describe('ListSchedulesUseCase Unit Tests', () => {
+describe('ScheduleResolver - ListSchedulesUseCase Unit Tests', () => {
   let listSchedulesUseCase: ListSchedulesUseCase;
   let scheduleDbDataSource: sinon.SinonStubbedInstance<ScheduleDbDataSource>;
 

@@ -13,7 +13,7 @@ export class ListTasksUseCase {
     try {
       return await this.taskDbDataSource.findAll();
     } catch (error) {
-      throw new Error(`Failed to list schedules`);
+      throw new Error(`Failed to list tasks`);
     }
   }
 }
