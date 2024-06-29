@@ -6,7 +6,7 @@ export class DeleteTaskUseCase {
   constructor(private readonly taskDbDataSource: TaskDbDataSource) { }
 
   async exec(id: string): Promise<string> {
-    await this.ensureScheduleExists(id);
+    await this.ensureTaskExists(id);
 
     try {
       await this.taskDbDataSource.delete(id);
@@ -17,7 +17,7 @@ export class DeleteTaskUseCase {
   }
 
 
-  private async ensureScheduleExists(id: string): Promise<void> {
+  private async ensureTaskExists(id: string): Promise<void> {
     const schedule = await this.taskDbDataSource.findById(id);
     if (!schedule) {
       throw new Error(`Task not found`);

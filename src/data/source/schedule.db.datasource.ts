@@ -1,4 +1,4 @@
-import { Schedule, Task } from '@prisma/client';
+import { Schedule } from '@prisma/client';
 import { Service } from 'typedi';
 import { prisma } from '../db/prisma-client';
 import { UpdateScheduleModel } from '../../domain/model/schedule.model';
@@ -28,23 +28,28 @@ export class ScheduleDbDataSource {
     return prisma.schedule.findMany();
   }
 
-  async findOverlappingSchedules(account_id: number, agent_id: number, start_time: Date, end_time: Date): Promise<Schedule[]> {
+  async findOverlappingSchedules(account_id: number, agent_id: number, start_time: Date, end_time: Date, exclude_schedule_id?: string): Promise<Schedule[]> {
+
     return prisma.schedule.findMany({
       where: {
         account_id,
         agent_id,
-        OR: [
+        AND: [
           {
             start_time: {
-              lte: end_time,
+              lt: end_time,
             },
             end_time: {
-              gte: start_time,
+              gt: start_time,
             },
           },
+          exclude_schedule_id ? { id: { not: exclude_schedule_id } } : {},
         ],
       },
     });
   }
-
 }
+
+
+
+

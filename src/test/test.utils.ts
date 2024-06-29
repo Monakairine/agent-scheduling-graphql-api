@@ -3,6 +3,10 @@ import { AccountModel } from "../domain/model/account.model";
 import { AgentModel } from "../domain/model/agent.model";
 import { ScheduleModel } from "../domain/model/schedule.model";
 
+export function offsetDateByHours(date: Date, hours: number): Date {
+  return new Date(date.getTime() + hours * 60 * 60 * 1000);
+}
+
 export async function createTestAccounts(total_accounts: number): Promise<AccountModel[]> {
 
   const accountData = Array.from({ length: total_accounts }, (_, i) => ({

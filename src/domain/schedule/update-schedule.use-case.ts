@@ -3,6 +3,7 @@ import { ScheduleDbDataSource } from '../../data/source/schedule.db.datasource';
 import { ScheduleModel, UpdateScheduleModel } from '../model/schedule.model';
 import { AccountDbDataSource } from '../../data/source/account.db.datasource';
 import { AgentDbDataSource } from '../../data/source/agent.db.datasource';
+import { setSecondsToZero } from '../../utils/rount-time.utils';
 
 @Service()
 export class UpdateScheduleUseCase {
@@ -72,15 +73,14 @@ export class UpdateScheduleUseCase {
 
   private async ensureNoOverlappingSchedules(data: UpdateScheduleModel, original_schedule: ScheduleModel): Promise<void> {
 
-    const end_time = data.end_time ?? original_schedule.end_time;
-    const start_time = data.start_time ?? original_schedule.start_time;
+    const end_time = setSecondsToZero(data.end_time ?? original_schedule.end_time);
+    const start_time = setSecondsToZero(data.start_time ?? original_schedule.start_time);
     const account_id = data.account_id ?? original_schedule.account_id;
     const agent_id = data.agent_id ?? original_schedule.agent_id;
 
-    const overlappingSchedules = await this.scheduleDbDataSource.findOverlappingSchedules(account_id, agent_id, start_time, end_time);
-    const filteredSchedules = overlappingSchedules.filter(schedule => schedule.id !== data.id);
+    const overlappingSchedules = await this.scheduleDbDataSource.findOverlappingSchedules(account_id, agent_id, start_time, end_time, data.id);
 
-    if (filteredSchedules.length > 0) {
+    if (overlappingSchedules.length > 0) {
       throw new Error('There is an overlapping schedule for the same agent and account');
     }
   }

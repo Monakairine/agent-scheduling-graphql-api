@@ -3,6 +3,7 @@ import { ScheduleDbDataSource } from '../../data/source/schedule.db.datasource';
 import { CreateScheduleModel, ScheduleModel } from '../model/schedule.model';
 import { AgentDbDataSource } from '../../data/source/agent.db.datasource';
 import { AccountDbDataSource } from '../../data/source/account.db.datasource';
+import { setSecondsToZero } from '../../utils/rount-time.utils';
 
 @Service()
 export class CreateScheduleUseCase {
@@ -37,7 +38,7 @@ export class CreateScheduleUseCase {
   }
 
   private async ensureNoOverlappingSchedules(account_id: number, agent_id: number, start_time: Date, end_time: Date): Promise<void> {
-    const overlappingSchedules = await this.scheduleDbDataSource.findOverlappingSchedules(account_id, agent_id, start_time, end_time);
+    const overlappingSchedules = await this.scheduleDbDataSource.findOverlappingSchedules(account_id, agent_id, setSecondsToZero(start_time), setSecondsToZero(end_time));
     if (overlappingSchedules.length > 0) {
       throw new Error('There is an overlapping schedule for the same agent and account');
     }

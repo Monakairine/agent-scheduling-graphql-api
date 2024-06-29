@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import request from 'supertest';
 import { prisma } from '../../src/data/db/prisma-client';
-import { createTestAccounts, createTestAgents } from './test.utils';
+import { offsetDateByHours, createTestAccounts, createTestAgents } from './test.utils';
 
 const serverUrl = `http://localhost:${process.env.PORT}`;
 
@@ -32,8 +32,8 @@ describe('ScheduleResolver - Integration Tests', () => {
 
     await prisma.schedule.createMany({
       data: [
-        { id: '1', account_id, agent_id, start_time: new Date(), end_time: new Date(new Date().getTime() + 3600000) },
-        { id: '2', account_id, agent_id, start_time: new Date(), end_time: new Date(new Date().getTime() + 3600000) },
+        { id: '1', account_id, agent_id, start_time: new Date(), end_time: offsetDateByHours(new Date(), 1) },
+        { id: '2', account_id, agent_id, start_time: new Date(), end_time: offsetDateByHours(new Date(), 1) },
       ],
     });
 
@@ -74,7 +74,7 @@ describe('ScheduleResolver - Integration Tests', () => {
         account_id,
         agent_id,
         start_time: new Date(),
-        end_time: new Date(new Date().getTime() + 3600000), // 1 hour later
+        end_time: offsetDateByHours(new Date(), 1),
       },
     };
 
@@ -106,7 +106,7 @@ describe('ScheduleResolver - Integration Tests', () => {
         account_id,
         agent_id,
         start_time: new Date(),
-        end_time: new Date(new Date().getTime() - 3600000), // 1 hour earlier
+        end_time: offsetDateByHours(new Date(), -1),
       },
     };
 
@@ -120,13 +120,12 @@ describe('ScheduleResolver - Integration Tests', () => {
 
   it('createSchedule - should throw an error if there is an overlapping schedule', async () => {
 
-    // Create an existing schedule
     await prisma.schedule.create({
       data: {
         account_id,
         agent_id,
         start_time: new Date(),
-        end_time: new Date(new Date().getTime() + 7200000),
+        end_time: offsetDateByHours(new Date(), 1),
       },
     });
 
@@ -147,7 +146,7 @@ describe('ScheduleResolver - Integration Tests', () => {
         account_id,
         agent_id,
         start_time: new Date(),
-        end_time: new Date(new Date().getTime() + 10800000),
+        end_time: offsetDateByHours(new Date(), 2),
       },
     };
 
@@ -165,7 +164,7 @@ describe('ScheduleResolver - Integration Tests', () => {
         account_id,
         agent_id,
         start_time: new Date(),
-        end_time: new Date(new Date().getTime() + 10800000),
+        end_time: offsetDateByHours(new Date(), 1),
       },
     });
 
@@ -185,6 +184,214 @@ describe('ScheduleResolver - Integration Tests', () => {
     const deletedSchedule = await prisma.schedule.findUnique({ where: { id: schedule.id } });
     expect(deletedSchedule).to.be.null;
   });
+
+  it('updateSchedule - should update a schedule successfully', async () => {
+
+    const originalScheduleData = {
+      account_id,
+      agent_id,
+      start_time: new Date(),
+      end_time: offsetDateByHours(new Date(), 1),
+    };
+
+    const originalSchedule = await prisma.schedule.create({
+      data: originalScheduleData,
+    });
+
+    const mutation = `
+      mutation UpdateSchedule($data: UpdateScheduleInput!) {
+        updateSchedule(data: $data) {
+          id
+          account_id
+          agent_id
+          start_time
+          end_time
+        }
+      }
+    `;
+
+    const updatedScheduleData = {
+      id: originalSchedule.id,
+      start_time: new Date(new Date().getTime() + 7200000), // 2 hours later
+      end_time: new Date(new Date().getTime() + 10800000),  // 3 hours later
+    };
+
+    const variables = {
+      data: updatedScheduleData,
+    };
+
+    const response = await request(serverUrl).post('/graphql').send({ query: mutation, variables });
+
+    expect(response.status).to.equal(200);
+    expect(response.body.data.updateSchedule.id).to.equal(originalSchedule.id);
+    expect(new Date(response.body.data.updateSchedule.start_time).getTime()).to.equal(updatedScheduleData.start_time.getTime());
+    expect(new Date(response.body.data.updateSchedule.end_time).getTime()).to.equal(updatedScheduleData.end_time.getTime());
+  });
+
+  it('updateSchedule - should throw an error if end time is before start time', async () => {
+    const schedule = await prisma.schedule.create({
+      data: {
+        account_id,
+        agent_id,
+        start_time: new Date(),
+        end_time: new Date(new Date().getTime() + 3600000),
+      },
+    });
+
+    const mutation = `
+      mutation UpdateSchedule($data: UpdateScheduleInput!) {
+        updateSchedule(data: $data) {
+          id
+          account_id
+          agent_id
+          start_time
+          end_time
+        }
+      }
+    `;
+
+    const variables = {
+      data: {
+        id: schedule.id,
+        start_time: new Date(),
+        end_time: offsetDateByHours(new Date(), -1)
+      },
+    };
+
+    const response = await request(serverUrl).post('/graphql').send({ query: mutation, variables });
+
+    expect(response.status).to.equal(200);
+    expect(response.body.errors).to.exist;
+    expect(response.body.errors[0].message).to.equal('End time must be after start time');
+  });
+
+  it('updateSchedule - should throw an error if there is an overlapping schedule', async () => {
+    const originalScheduleData = {
+      account_id,
+      agent_id,
+      start_time: new Date(),
+      end_time: offsetDateByHours(new Date(), 1),
+    };
+
+    const originalSchedule = await prisma.schedule.create({
+      data: originalScheduleData,
+    });
+
+    await prisma.schedule.create({
+      data: {
+        account_id,
+        agent_id,
+        start_time: offsetDateByHours(new Date(), 1),
+        end_time: offsetDateByHours(new Date(), 2),
+      },
+    });
+
+    const mutation = `
+      mutation UpdateSchedule($data: UpdateScheduleInput!) {
+        updateSchedule(data: $data) {
+          id
+          account_id
+          agent_id
+          start_time
+          end_time
+        }
+      }
+    `;
+
+    const variables = {
+      data: {
+        id: originalSchedule.id,
+        start_time: new Date(),
+        end_time: offsetDateByHours(new Date(), 2),
+      },
+    };
+
+    const response = await request(serverUrl).post('/graphql').send({ query: mutation, variables });
+
+    expect(response.status).to.equal(200);
+    expect(response.body.errors).to.exist;
+    expect(response.body.errors[0].message).to.equal('There is an overlapping schedule for the same agent and account');
+  });
+
+  it('updateSchedule - should throw an error if the agent does not exist', async () => {
+    const originalScheduleData = {
+      account_id,
+      agent_id,
+      start_time: new Date(),
+      end_time: offsetDateByHours(new Date(), 1)
+    };
+
+    const originalSchedule = await prisma.schedule.create({
+      data: originalScheduleData,
+    });
+
+    const mutation = `
+      mutation UpdateSchedule($data: UpdateScheduleInput!) {
+        updateSchedule(data: $data) {
+          id
+          account_id
+          agent_id
+          start_time
+          end_time
+        }
+      }
+    `;
+
+    const variables = {
+      data: {
+        id: originalSchedule.id,
+        agent_id: 99999,
+        start_time: new Date(),
+        end_time: offsetDateByHours(new Date(), 1),
+      },
+    };
+
+    const response = await request(serverUrl).post('/graphql').send({ query: mutation, variables });
+
+    expect(response.status).to.equal(200);
+    expect(response.body.errors).to.exist;
+    expect(response.body.errors[0].message).to.equal('Agent not found');
+  });
+
+  it('updateSchedule - should throw an error if the account does not exist', async () => {
+    const originalScheduleData = {
+      account_id,
+      agent_id,
+      start_time: new Date(),
+      end_time: offsetDateByHours(new Date(), 1),
+    };
+
+    const originalSchedule = await prisma.schedule.create({
+      data: originalScheduleData,
+    });
+
+    const mutation = `
+      mutation UpdateSchedule($data: UpdateScheduleInput!) {
+        updateSchedule(data: $data) {
+          id
+          account_id
+          agent_id
+          start_time
+          end_time
+        }
+      }
+    `;
+
+    const variables = {
+      data: {
+        id: originalSchedule.id,
+        account_id: 9999,
+        end_time: offsetDateByHours(new Date(), 1),
+      },
+    };
+
+    const response = await request(serverUrl).post('/graphql').send({ query: mutation, variables });
+
+    expect(response.status).to.equal(200);
+    expect(response.body.errors).to.exist;
+    expect(response.body.errors[0].message).to.equal('Account not found');
+  });
 });
+
 
 
