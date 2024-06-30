@@ -33,13 +33,14 @@ The contents of the folders inside `src` are:
 
 - **data** - Communication with the database and other data sources (the *data* layer)
 - **domain** - The use cases, your business rules (the *application specific* layer)
-- **script** - Scripts that helps some cli operations
 - **test** - Code that helps with integration tests
 - **utils** - Utility functions and helpers used throughout the project
+- **workers** - Workers that can run separated from the API
 
 I didn't include them, but in larger projects, I also use the following folders:
+
 - **core** - Code that independ from the project, so you shouldn't have to necessarily change it when creating your own application from this template. Ideally it could be used as libs.
-- **workers** - Workers that can run separated from the API
+
 
 
 ## Prerequisites
