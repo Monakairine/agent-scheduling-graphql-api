@@ -422,8 +422,12 @@ Automatically discover and run all tests without manually importing each test fi
 
 - **Code Reuse**:
 
-There are some classes that have the same or similar methods that i realize later. So i could create base classes for common functionality and use inheritance or composition to extend or inject these base classes into other classes. Or just creating common utility functions.
+There are some classes that have the same or similar methods that I just realize later. So I could create base classes for common functionality and use inheritance or composition to extend or inject these base classes into other classes. Or just creating common utility functions.
 
 - **More endpoints**
 
 Add more endpoints and also endpoints with some filters. For example, implement an endpoint to list schedules within a specific time interval, among others.
+
+- **Interfaces**
+
+Add interfaces for all classes to define clear contracts. This will make the code easier to read, keep things consistent, and help make the codebase easier to maintain.

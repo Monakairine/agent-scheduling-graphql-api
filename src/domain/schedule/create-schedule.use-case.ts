@@ -11,7 +11,7 @@ export class CreateScheduleUseCase {
   ) { }
 
   async exec(data: CreateScheduleModel): Promise<ScheduleModel> {
-    this.scheduleValidationService.validateTime(data.start_time, data.end_time);
+    this.scheduleValidationService.validateTime({ start_time: data.start_time, end_time: data.end_time });
     await this.scheduleValidationService.ensureAccountExists(data.account_id);
     await this.scheduleValidationService.ensureAgentExists(data.agent_id);
     await this.scheduleValidationService.ensureNoOverlappingSchedules(data.account_id, data.agent_id, data.start_time, data.end_time);

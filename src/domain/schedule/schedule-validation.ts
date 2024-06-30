@@ -5,15 +5,23 @@ import { ScheduleDbDataSource } from "../../data/source/schedule.db.datasource";
 import { ScheduleModel } from "../model/schedule.model";
 import { setSecondsToZero } from "../../utils/rount-time.utils";
 
+export interface ScheduleValidationServiceModel {
+    ensureScheduleExists(id: string): Promise<ScheduleModel>;
+    validateTime(params: { start_time: Date, end_time: Date }): void;
+    ensureAccountExists(account_id: number): Promise<void>;
+    ensureAgentExists(agent_id: number): Promise<void>;
+    ensureNoOverlappingSchedules(account_id: number, agent_id: number, start_time: Date, end_time: Date, excluded_schedule_id?: string): Promise<void>;
+}
+
 @Service()
-export class ScheduleValidationService {
+export class ScheduleValidationService implements ScheduleValidationServiceModel {
     constructor(
         private readonly scheduleDbDataSource: ScheduleDbDataSource,
         private readonly accountDbDataSource: AccountDbDataSource,
         private readonly agentDbDataSource: AgentDbDataSource
     ) { }
 
-    validateTime(start_time: Date, end_time: Date): void {
+    validateTime({ start_time, end_time }: { start_time: Date, end_time: Date }): void {
         if (end_time.getTime() <= start_time.getTime()) {
             throw new Error('End time must be after start time');
         }
