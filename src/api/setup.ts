@@ -15,7 +15,6 @@ import { TaskResolver } from './graphql/task/task.resolver';
 import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@apollo/server/express4';
 import express, { Request, Response } from 'express';
-import { json } from 'body-parser';
 
 const initializeDatabase = async (): Promise<void> => {
   try {
@@ -45,12 +44,17 @@ const initializeServer = async (): Promise<void> => {
   await server.start();
 
   const app = express();
-  app.use('/graphql', json(), expressMiddleware(server, {
-    context: async ({ req }: { req: Request, res: Response }) => ({
-      token: req.headers.authorization,
-      prisma,
-    }),
-  }));
+
+  app.use(
+    '/graphql',
+    express.json(),
+    expressMiddleware(server, {
+      context: async ({ req }: { req: Request, res: Response }) => ({
+        token: req.headers.authorization
+      }),
+    }
+    )
+  );
 
   const port = process.env.PORT || 4001;
   app.listen({ port }, () =>

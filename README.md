@@ -12,6 +12,8 @@
 
 [Api Endpoints](#api-endpoints)
 
+[Future improvements](#future-improvements)
+
 ## Libs 
 
 This project uses the following main technologies and libraries:
@@ -196,17 +198,6 @@ You can try these endpoints on [Apollo Playground](https://www.apollographql.com
     }
     ```
 
-- **deleteAccount**
-  - **Description**: Delete an account by its ID
-  - **Arguments**:
-    - `id` (Int, required)
-  - **Returns**: A confirmation message (String)
-  - **Example**:
-    ```graphql
-    mutation {
-      deleteAccount(id: 1)
-    }
-    ```
 ### Agents
 
 #### Queries
@@ -257,17 +248,6 @@ You can try these endpoints on [Apollo Playground](https://www.apollographql.com
     }
     ```
 
-- **deleteAgent**
-  - **Description**: Delete an agent by its ID
-  - **Arguments**:
-    - `id` (Int, required)
-  - **Returns**: A confirmation message (String)
-  - **Example**:
-    ```graphql
-    mutation {
-      deleteAgent(id: 1)
-    }
-    ```
 
 ### Schedules
 
@@ -421,5 +401,31 @@ You can try these endpoints on [Apollo Playground](https://www.apollographql.com
     }
     ```
 
+## Future improvements
+
+The following are suggested enhancements for the project.
 
 
+- **Error Handling**:
+
+Implement a error handling mechanism. Create custom error classes to represent different types of application errors. This can provide more meaningful error messages and better error management.
+
+- **Logging**:
+
+Improve and imprement logging by integrating a logging library such as winston or pino. This can help in tracking errors.
+
+- **Authentication Middleware**:
+
+Add an authentication middleware to handle user authentication and authorization.
+
+- **Test**:
+
+Automatically discover and run all tests without manually importing each test file. Keeping tests close to the functions/classes/resolver they test.
+
+- **Code Reuse**:
+
+There are some classes that have the same or similar methods that i realize later. So i could create base classes for common functionality and use inheritance or composition to extend or inject these base classes into other classes. Or just creating common utility functions.
+
+- **More endpoints**
+
+Add more endpoints and also endpoints with some filters. For example, implement an endpoint to list schedules within a specific time interval, among others.
