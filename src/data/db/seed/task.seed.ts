@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { PrismaClient, TaskEnum } from '@prisma/client';
 import { Service } from 'typedi';
 

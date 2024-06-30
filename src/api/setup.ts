@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import * as dotenv from 'dotenv';
 dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
 
-// Importando depois de configurar dotenv
+// Import the required modules later to configure the environment
 import { buildSchema } from 'type-graphql';
 import { Container } from 'typedi';
 import depthLimit from 'graphql-depth-limit';
@@ -15,7 +15,6 @@ import { TaskResolver } from './graphql/task/task.resolver';
 import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@apollo/server/express4';
 import express, { Request, Response } from 'express';
-import { json } from 'body-parser';
 
 const initializeDatabase = async (): Promise<void> => {
   try {
@@ -28,6 +27,8 @@ const initializeDatabase = async (): Promise<void> => {
 };
 
 const initializeServer = async (): Promise<void> => {
+  const introspectionEnabled = process.env.GRAPHQL_SCHEMA_VISIBLE === 'true';
+
   const schema = await buildSchema({
     resolvers: [AccountResolver, AgentResolver, ScheduleResolver, TaskResolver],
     container: Container,
@@ -37,17 +38,23 @@ const initializeServer = async (): Promise<void> => {
   const server = new ApolloServer({
     schema,
     validationRules: [depthLimit(5)],
+    introspection: introspectionEnabled,
   });
 
   await server.start();
 
   const app = express();
-  app.use('/graphql', json(), expressMiddleware(server, {
-    context: async ({ req }: { req: Request, res: Response }) => ({
-      token: req.headers.authorization,
-      prisma,
-    }),
-  }));
+
+  app.use(
+    '/graphql',
+    express.json(),
+    expressMiddleware(server, {
+      context: async ({ req }: { req: Request, res: Response }) => ({
+        token: req.headers.authorization
+      }),
+    }
+    )
+  );
 
   const port = process.env.PORT || 4001;
   app.listen({ port }, () =>

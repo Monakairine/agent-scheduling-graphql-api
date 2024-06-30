@@ -6,7 +6,6 @@ import { ListAccountsUseCase } from '../../../domain/account/list-accounts.use-c
 import { AccountModel } from '../../../domain/model/account.model';
 import { CreateAccountUseCase } from '../../../domain/account/create-account.use-case';
 import { UpdateAccountUseCase } from '../../../domain/account/update-account.use-case';
-import { DeleteAccountUseCase } from '../../../domain/account/delete-account.use-case';
 import { AccountType } from './account.type';
 
 @Service()
@@ -16,8 +15,7 @@ export class AccountResolver {
     private readonly listAccountsUseCase: ListAccountsUseCase,
     private readonly createAccountUseCase: CreateAccountUseCase,
     private readonly updateAccountUseCase: UpdateAccountUseCase,
-    private readonly deleteAccountUseCase: DeleteAccountUseCase,
-  ) {}
+  ) { }
 
   @Query(() => [AccountType], { description: 'Get all accounts' })
   listAccounts(): Promise<AccountModel[]> {
@@ -37,8 +35,4 @@ export class AccountResolver {
     return this.updateAccountUseCase.exec(id, name);
   }
 
-  @Mutation(() => AccountType, { description: 'Delete an account by its id' })
-  deleteAccount(@Arg('id') id: number): Promise<string> {
-    return this.deleteAccountUseCase.exec(id);
-  }
 }

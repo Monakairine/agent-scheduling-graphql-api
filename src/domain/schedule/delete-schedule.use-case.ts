@@ -3,11 +3,11 @@ import { ScheduleDbDataSource } from '../../data/source/schedule.db.datasource';
 
 @Service()
 export class DeleteScheduleUseCase {
-  constructor(private readonly scheduleDbDataSource: ScheduleDbDataSource) {}
+  constructor(private readonly scheduleDbDataSource: ScheduleDbDataSource) { }
 
   async exec(id: string): Promise<string> {
     await this.ensureScheduleExists(id);
-    
+
     try {
       await this.scheduleDbDataSource.delete(id);
       return 'Schedule deleted';

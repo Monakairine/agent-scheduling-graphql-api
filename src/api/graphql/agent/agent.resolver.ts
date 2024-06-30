@@ -2,7 +2,6 @@ import { Service } from 'typedi';
 import {
   Arg, Mutation, Query, Resolver,
 } from 'type-graphql';
-import { DeleteAgentUseCase } from '../../../domain/agent/delete-agent.use-case';
 import { ListAgentsUseCase } from '../../../domain/agent/list-agents.use-case';
 import { UpdateAgentUseCase } from '../../../domain/agent/update-agent.use-case';
 import { CreateAgentUseCase } from '../../../domain/agent/create-agent.use-case';
@@ -16,8 +15,7 @@ export class AgentResolver {
     private readonly listAgentsUseCase: ListAgentsUseCase,
     private readonly createAgentUseCase: CreateAgentUseCase,
     private readonly updateAgentUseCase: UpdateAgentUseCase,
-    private readonly deleteAgentUseCase: DeleteAgentUseCase,
-  ) {}
+  ) { }
 
   @Query(() => [AgentType], { description: 'Get all agents' })
   listAgents(): Promise<AgentModel[]> {
@@ -37,8 +35,4 @@ export class AgentResolver {
     return this.updateAgentUseCase.exec(id, name);
   }
 
-  @Mutation(() => AgentType, { description: 'Delete an agent by its id' })
-  deleteAgent(@Arg('id') id: number): Promise<string> {
-    return this.deleteAgentUseCase.exec(id);
-  }
 }

@@ -1,8 +1,7 @@
-/* eslint-disable no-console */
 import { PrismaClient } from '@prisma/client';
 import { Service } from 'typedi';
-import { AccountModel } from '../domain/model/account.model';
-import { AgentModel } from '../domain/model/agent.model';
+import { AccountModel } from '../../../domain/model/account.model';
+import { AgentModel } from '../../../domain/model/agent.model';
 
 @Service()
 export class SchedulesSeed {

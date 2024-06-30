@@ -15,10 +15,6 @@ export class AgentDbDataSource {
     });
   }
 
-  async delete(id: number): Promise<Agent> {
-    return prisma.agent.delete({ where: { id } });
-  }
-
   async findById(id: number): Promise<Agent | null> {
     return prisma.agent.findUnique({ where: { id } });
   }

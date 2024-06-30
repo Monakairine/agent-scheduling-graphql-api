@@ -44,7 +44,7 @@ model Task {
   start_time  DateTime
   duration    Int
   type        TaskEnum
-  schedule    Schedule @relation("ScheduleTasks", fields: [schedule_id], references: [id])
+  schedule    Schedule @relation("ScheduleTasks", fields: [schedule_id], references: [id], onDelete: Cascade)
   account     Account  @relation(fields: [account_id], references: [id])
 }
 
