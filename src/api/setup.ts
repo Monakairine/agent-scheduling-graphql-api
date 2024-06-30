@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import * as dotenv from 'dotenv';
 dotenv.config({ path: process.cwd() + (process.env.TEST === 'true' ? '/test.env' : '/.env') });
 
-// Importando depois de configurar dotenv
+// Import the required modules later to configure the environment
 import { buildSchema } from 'type-graphql';
 import { Container } from 'typedi';
 import depthLimit from 'graphql-depth-limit';
@@ -28,6 +28,8 @@ const initializeDatabase = async (): Promise<void> => {
 };
 
 const initializeServer = async (): Promise<void> => {
+  const introspectionEnabled = process.env.GRAPHQL_SCHEMA_VISIBLE === 'true';
+
   const schema = await buildSchema({
     resolvers: [AccountResolver, AgentResolver, ScheduleResolver, TaskResolver],
     container: Container,
@@ -37,6 +39,7 @@ const initializeServer = async (): Promise<void> => {
   const server = new ApolloServer({
     schema,
     validationRules: [depthLimit(5)],
+    introspection: introspectionEnabled,
   });
 
   await server.start();
