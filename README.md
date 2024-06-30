@@ -401,7 +401,7 @@ You can try these endpoints on [Apollo Playground](https://www.apollographql.com
 
 ## Future improvements
 
-The following are suggested enhancements for the project.
+The following are suggested enhancements I would make for the project in the future.
 
 
 - **Error Handling**:
