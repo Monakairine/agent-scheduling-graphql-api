@@ -3,6 +3,7 @@ import { AccountDbDataSource } from "../../data/source/account.db.datasource";
 import { AgentDbDataSource } from "../../data/source/agent.db.datasource";
 import { ScheduleDbDataSource } from "../../data/source/schedule.db.datasource";
 import { ScheduleModel } from "../model/schedule.model";
+import { setSecondsToZero } from "../../utils/rount-time.utils";
 
 @Service()
 export class ScheduleValidationService {
@@ -11,6 +12,12 @@ export class ScheduleValidationService {
         private readonly accountDbDataSource: AccountDbDataSource,
         private readonly agentDbDataSource: AgentDbDataSource
     ) { }
+
+    validateTime(start_time: Date, end_time: Date): void {
+        if (end_time.getTime() <= start_time.getTime()) {
+            throw new Error('End time must be after start time');
+        }
+    }
 
     async ensureScheduleExists(id: string): Promise<ScheduleModel> {
         const schedule = await this.scheduleDbDataSource.findById(id);
@@ -34,9 +41,10 @@ export class ScheduleValidationService {
         }
     }
 
-    validateTime(start_time: Date, end_time: Date): void {
-        if (end_time.getTime() <= start_time.getTime()) {
-            throw new Error('End time must be after start time');
+    async ensureNoOverlappingSchedules(account_id: number, agent_id: number, start_time: Date, end_time: Date, excluded_schedule_id?: string): Promise<void> {
+        const overlappingSchedules = await this.scheduleDbDataSource.findOverlappingSchedules(account_id, agent_id, setSecondsToZero(start_time), setSecondsToZero(end_time), excluded_schedule_id);
+        if (overlappingSchedules.length > 0) {
+            throw new Error('There is an overlapping schedule for the same agent and account');
         }
     }
 }
