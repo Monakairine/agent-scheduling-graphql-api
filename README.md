@@ -1,6 +1,18 @@
 # API Challenge
 
-## Libs
+[Libs](#code-architecture)
+
+[Code architecture](#code-architecture)
+
+[Prerequisites](#prerequisites)
+
+[Project setup](#project-setup)
+
+[Run tests](#run-tests)
+
+[Api Endpoints](#api-endpoints)
+
+## Libs 
 
 This project uses the following main technologies and libraries:
 
@@ -23,6 +35,7 @@ The contents of the folders inside `src` are:
 - **domain** - The use cases, your business rules (the *application specific* layer)
 - **script** - Scripts that helps some cli operations
 - **test** - Code that helps with integration tests
+- **utils** - Utility functions and helpers used throughout the project
 
 I didn't include them, but in larger projects, I also use the following folders:
 - **core** - Code that independ from the project, so you shouldn't have to necessarily change it when creating your own application from this template. Ideally it could be used as libs.
@@ -97,5 +110,311 @@ Or run for development (watching changes):
 $ npm run dev
 ```
 
-### Run tests
+## Run tests
+
+To run the tests, follow these steps:
+
+1. If you haven't already initialized Prisma, run:
+
+    ```bash
+    $ npx prisma generate
+    ```
+
+2. Run the database migration for the test environment:
+
+    ```bash
+    $ npm run migrate:test
+    ```
+
+3. Finally, run the tests:
+
+    ```bash
+    $ npm run test
+    ```
+
+## API Endpoints
+
+This project provides several GraphQL endpoints to manage accounts, schedules, tasks, and agents. Below are the details of the available queries and mutations for each resource ([Accounts](#accounts), [Agents](#Agents), [Schedules](#schedules) and [Tasks](#tasks)).
+
+You can try these endpoints on [Apollo Playground](http://localhost:4001/graphql). Apollo Playground is an interactive, in-browser GraphQL IDE that allows you to explore your GraphQL API, run queries and mutations, and see real-time results. It provides an easy-to-use interface to test your GraphQL endpoints and debug your API. 
+
+**Note**: If the link does not open, just type the address `http://localhost:4001/graphql` in your browser, replacing `4001` with the port used by your server.
+
+
+### Accounts
+
+#### Queries
+
+- **listAccounts**
+  - **Description**: Get all accounts
+  - **Returns**: An array of `AccountType`
+  - **Example**:
+    ```graphql
+    query {
+      listAccounts {
+        id
+        name
+      }
+    }
+    ```
+
+#### Mutations
+
+- **createAccount**
+  - **Description**: Create a new account
+  - **Arguments**:
+    - `name` (String, required)
+  - **Returns**: The created `AccountType`
+  - **Example**:
+    ```graphql
+    mutation {
+      createAccount(name: "New Account") {
+        id
+        name
+      }
+    }
+    ```
+
+- **updateAccount**
+  - **Description**: Update an existing account
+  - **Arguments**:
+    - `id` (Int, required)
+    - `name` (String, required)
+  - **Returns**: The updated `AccountType`
+  - **Example**:
+    ```graphql
+    mutation {
+      updateAccount(id: 1, name: "Updated Account") {
+        id
+        name
+      }
+    }
+    ```
+
+- **deleteAccount**
+  - **Description**: Delete an account by its ID
+  - **Arguments**:
+    - `id` (Int, required)
+  - **Returns**: A confirmation message (String)
+  - **Example**:
+    ```graphql
+    mutation {
+      deleteAccount(id: 1)
+    }
+    ```
+### Agents
+
+#### Queries
+
+- **listAgents**
+  - **Description**: Get all agents
+  - **Returns**: An array of `AgentType`
+  - **Example**:
+    ```graphql
+    query {
+      listAgents {
+        id
+        name
+      }
+    }
+    ```
+
+#### Mutations
+
+- **createAgent**
+  - **Description**: Create a new agent
+  - **Arguments**:
+    - `name` (String, required)
+  - **Returns**: The created `AgentType`
+  - **Example**:
+    ```graphql
+    mutation {
+      createAgent(name: "New Agent") {
+        id
+        name
+      }
+    }
+    ```
+
+- **updateAgent**
+  - **Description**: Update an existing agent
+  - **Arguments**:
+    - `id` (Int, required)
+    - `name` (String, required)
+  - **Returns**: The updated `AgentType`
+  - **Example**:
+    ```graphql
+    mutation {
+      updateAgent(id: 1, name: "Updated Agent") {
+        id
+        name
+      }
+    }
+    ```
+
+- **deleteAgent**
+  - **Description**: Delete an agent by its ID
+  - **Arguments**:
+    - `id` (Int, required)
+  - **Returns**: A confirmation message (String)
+  - **Example**:
+    ```graphql
+    mutation {
+      deleteAgent(id: 1)
+    }
+    ```
+
+### Schedules
+
+#### Queries
+
+- **listSchedules**
+  - **Description**: Get all schedules
+  - **Returns**: An array of `ScheduleType`
+  - **Example**:
+    ```graphql
+    query {
+      listSchedules {
+        id
+        name
+      }
+    }
+    ```
+
+- **findSchedule**
+  - **Description**: Get a schedule by its ID
+  - **Arguments**:
+    - `id` (String, required)
+  - **Returns**: A single `ScheduleType`
+  - **Example**:
+    ```graphql
+    query {
+      findSchedule(id: "1") {
+        id
+        name
+      }
+    }
+    ```
+
+#### Mutations
+
+- **createSchedule**
+  - **Description**: Create a new schedule
+  - **Arguments**:
+    - `data` (CreateScheduleInput, required)
+  - **Returns**: The created `ScheduleType`
+  - **Example**:
+    ```graphql
+    mutation {
+      createSchedule(data: { name: "New Schedule" }) {
+        id
+        name
+      }
+    }
+    ```
+
+- **updateSchedule**
+  - **Description**: Update an existing schedule
+  - **Arguments**:
+    - `data` (UpdateScheduleInput, required)
+  - **Returns**: The updated `ScheduleType`
+  - **Example**:
+    ```graphql
+    mutation {
+      updateSchedule(data: { id: "1", name: "Updated Schedule" }) {
+        id
+        name
+      }
+    }
+    ```
+
+- **deleteSchedule**
+  - **Description**: Delete a schedule by its ID
+  - **Arguments**:
+    - `id` (String, required)
+  - **Returns**: A confirmation message (String)
+  - **Example**:
+    ```graphql
+    mutation {
+      deleteSchedule(id: "1")
+    }
+    ```
+
+### Tasks
+
+#### Queries
+
+- **listTasks**
+  - **Description**: Get all tasks
+  - **Returns**: An array of `TaskType`
+  - **Example**:
+    ```graphql
+    query {
+      listTasks {
+        id
+        name
+      }
+    }
+    ```
+
+- **findTask**
+  - **Description**: Get a task by its ID
+  - **Arguments**:
+    - `id` (String, required)
+  - **Returns**: A single `TaskType`
+  - **Example**:
+    ```graphql
+    query {
+      findTask(id: "1") {
+        id
+        name
+      }
+    }
+    ```
+
+#### Mutations
+
+- **createTask**
+  - **Description**: Create a new task
+  - **Arguments**:
+    - `data` (CreateTaskInput, required)
+  - **Returns**: The created `TaskType`
+  - **Example**:
+    ```graphql
+    mutation {
+      createTask(data: { name: "New Task" }) {
+        id
+        name
+      }
+    }
+    ```
+
+- **updateTask**
+  - **Description**: Update an existing task
+  - **Arguments**:
+    - `data` (UpdateTaskInput, required)
+  - **Returns**: The updated `TaskType`
+  - **Example**:
+    ```graphql
+    mutation {
+      updateTask(data: { id: "1", name: "Updated Task" }) {
+        id
+        name
+      }
+    }
+    ```
+
+- **deleteTask**
+  - **Description**: Delete a task by its ID
+  - **Arguments**:
+    - `id` (String, required)
+  - **Returns**: A confirmation message (String)
+  - **Example**:
+    ```graphql
+    mutation {
+      deleteTask(id: "1")
+    }
+    ```
+
+
 
