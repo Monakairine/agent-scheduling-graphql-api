@@ -137,9 +137,13 @@ To run the tests, follow these steps:
 
 This project provides several GraphQL endpoints to manage accounts, schedules, tasks, and agents. Below are the details of the available queries and mutations for each resource ([Accounts](#accounts), [Agents](#Agents), [Schedules](#schedules) and [Tasks](#tasks)).
 
-You can try these endpoints on [Apollo Playground](http://localhost:4001/graphql). Apollo Playground is an interactive, in-browser GraphQL IDE that allows you to explore your GraphQL API, run queries and mutations, and see real-time results. It provides an easy-to-use interface to test your GraphQL endpoints and debug your API. 
+You can try these endpoints on [Apollo Playground](https://www.apollographql.com/tutorials/lift-off-part3/06-query-building-in-apollo-sandbox). Apollo Playground is an interactive, in-browser GraphQL IDE that allows you to explore your GraphQL API, run queries and mutations, and see real-time results. It provides an easy-to-use interface to test your GraphQL endpoints and debug your API. 
 
 **Note**: If the link does not open, just type the address `http://localhost:4001/graphql` in your browser, replacing `4001` with the port used by your server.
+
+<a href="http://localhost:4001/graphql" style="display: inline-block; background-color: #007bff; color: white; padding: 4px 8px; text-align: center; text-decoration: none; border-radius: 4px; font-weight: bold;">Run in Apollo Playground</a>
+
+<a href="https://app.getpostman.com/run-collection/14342137-77dd15f1-49ec-4efa-93de-b4d33701e5e8?action=collection%2Ffork&source=rip_markdown&collection-url=entityId%3D14342137-77dd15f1-49ec-4efa-93de-b4d33701e5e8%26entityType%3Dcollection%26workspaceId%3Dfd48bb79-9916-4ae2-aa4c-41c9246f562b" style="display: inline-block; background-color: #ff6c37; color: white; padding: 4px 8px; text-align: center; text-decoration: none; border-radius: 4px; font-weight: bold;">Run in Postman</a>
 
 
 ### Accounts
