@@ -4,7 +4,6 @@ import { AgentModel } from '../domain/model/agent.model';
 import { ListAgentsUseCase } from '../domain/agent/list-agents.use-case';
 import { CreateAgentUseCase } from '../domain/agent/create-agent.use-case';
 import { UpdateAgentUseCase } from '../domain/agent/update-agent.use-case';
-import { DeleteAgentUseCase } from '../domain/agent/delete-agent.use-case';
 import { AgentResolver } from '../api/graphql/agent/agent.resolver';
 
 describe('AgentResolver - Unit Tests', () => {
@@ -12,19 +11,16 @@ describe('AgentResolver - Unit Tests', () => {
   let listAgentsUseCase: sinon.SinonStubbedInstance<ListAgentsUseCase>;
   let createAgentUseCase: sinon.SinonStubbedInstance<CreateAgentUseCase>;
   let updateAgentUseCase: sinon.SinonStubbedInstance<UpdateAgentUseCase>;
-  let deleteAgentUseCase: sinon.SinonStubbedInstance<DeleteAgentUseCase>;
 
   beforeEach(() => {
     listAgentsUseCase = sinon.createStubInstance(ListAgentsUseCase);
     createAgentUseCase = sinon.createStubInstance(CreateAgentUseCase);
     updateAgentUseCase = sinon.createStubInstance(UpdateAgentUseCase);
-    deleteAgentUseCase = sinon.createStubInstance(DeleteAgentUseCase);
 
     agentResolver = new AgentResolver(
       listAgentsUseCase,
       createAgentUseCase,
-      updateAgentUseCase,
-      deleteAgentUseCase
+      updateAgentUseCase
     );
   });
 
@@ -69,14 +65,5 @@ describe('AgentResolver - Unit Tests', () => {
     sinon.assert.calledOnceWithExactly(updateAgentUseCase.exec, 1, 'Updated Agent');
   });
 
-
-  it('should delete an agent', async () => {
-    deleteAgentUseCase.exec.resolves('Agent deleted successfully');
-
-    const result = await agentResolver.deleteAgent(1);
-
-    expect(result).to.equal('Agent deleted successfully');
-    sinon.assert.calledOnceWithExactly(deleteAgentUseCase.exec, 1);
-  });
 });
 

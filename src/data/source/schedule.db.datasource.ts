@@ -1,11 +1,11 @@
 import { Schedule } from '@prisma/client';
 import { Service } from 'typedi';
 import { prisma } from '../db/prisma-client';
-import { UpdateScheduleModel } from '../../domain/model/schedule.model';
+import { CreateScheduleModel, UpdateScheduleModel } from '../../domain/model/schedule.model';
 
 @Service()
 export class ScheduleDbDataSource {
-  async create(data: { account_id: number; agent_id: number; start_time: Date; end_time: Date }): Promise<Schedule> {
+  async create(data: CreateScheduleModel): Promise<Schedule> {
     return prisma.schedule.create({ data });
   }
 

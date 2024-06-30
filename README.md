@@ -27,8 +27,6 @@ This project uses the following main technologies and libraries:
 
 ## Code architecture
 
-This project architecture was made based on the [Clean Architecture](https://blog.8thlight.com/uncle-bob/2012/08/13/the-clean-architecture.html).
-
 The contents of the folders inside `src` are:
 
 - **api** - Controllers, where you define your routes (the *presentation* layer)
