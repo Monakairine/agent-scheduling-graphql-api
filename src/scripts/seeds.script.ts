@@ -1,7 +1,6 @@
-/* eslint-disable no-console */
 import 'reflect-metadata';
 import { Container } from 'typedi';
-import { Seeds } from '../seed/seeds';
+import { Seeds } from '../data/db/seed/seeds';
 
 export async function runSeed() {
   const seedService = Container.get(Seeds);
