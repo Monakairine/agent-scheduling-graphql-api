@@ -15,10 +15,6 @@ export class AccountDbDataSource {
     });
   }
 
-  async delete(id: number): Promise<AccountModel> {
-    return prisma.account.delete({ where: { id } });
-  }
-
   async findById(id: number): Promise<AccountModel | null> {
     return prisma.account.findUnique({ where: { id } });
   }
