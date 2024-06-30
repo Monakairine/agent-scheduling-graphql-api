@@ -1,11 +1,11 @@
 import { Schedule } from '@prisma/client';
 import { Service } from 'typedi';
 import { prisma } from '../db/prisma-client';
-import { UpdateScheduleModel } from '../../domain/model/schedule.model';
+import { CreateScheduleModel, UpdateScheduleModel } from '../../domain/model/schedule.model';
 
 @Service()
 export class ScheduleDbDataSource {
-  async create(data: { account_id: number; agent_id: number; start_time: Date; end_time: Date }): Promise<Schedule> {
+  async create(data: CreateScheduleModel): Promise<Schedule> {
     return prisma.schedule.create({ data });
   }
 
@@ -28,7 +28,7 @@ export class ScheduleDbDataSource {
     return prisma.schedule.findMany();
   }
 
-  async findOverlappingSchedules(account_id: number, agent_id: number, start_time: Date, end_time: Date, exclude_schedule_id?: string): Promise<Schedule[]> {
+  async findOverlappingSchedules(account_id: number, agent_id: number, start_time: Date, end_time: Date, excluded_schedule_id?: string): Promise<Schedule[]> {
 
     return prisma.schedule.findMany({
       where: {
@@ -43,7 +43,7 @@ export class ScheduleDbDataSource {
               gt: start_time,
             },
           },
-          exclude_schedule_id ? { id: { not: exclude_schedule_id } } : {},
+          excluded_schedule_id ? { id: { not: excluded_schedule_id } } : {},
         ],
       },
     });

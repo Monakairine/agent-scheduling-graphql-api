@@ -9,7 +9,7 @@
     "dev": "nodemon --exec ts-node src/index.ts",
     "seeds": "ts-node src/worker/database-seeds.worker.ts",
     "migrate": "ts-node src/worker/database-migration.worker.ts",
-    "migrate:test": "env TEST=true ts-node src/scripts/migrate.script.ts"
+    "migrate:test": "env TEST=true ts-node src/worker/database-migration.worker.ts"
   },
   "devDependencies": {
     "@types/chai": "4.3.16",

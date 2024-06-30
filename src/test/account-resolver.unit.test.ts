@@ -5,7 +5,6 @@ import { AccountResolver } from '../api/graphql/account/account.resolver';
 import { ListAccountsUseCase } from '../domain/account/list-accounts.use-case';
 import { CreateAccountUseCase } from '../domain/account/create-account.use-case';
 import { UpdateAccountUseCase } from '../domain/account/update-account.use-case';
-import { DeleteAccountUseCase } from '../domain/account/delete-account.use-case';
 import { AccountModel } from '../domain/model/account.model';
 
 describe('AccountResolver - Unit Tests', () => {
@@ -13,19 +12,16 @@ describe('AccountResolver - Unit Tests', () => {
   let listAccountsUseCase: sinon.SinonStubbedInstance<ListAccountsUseCase>;
   let createAccountUseCase: sinon.SinonStubbedInstance<CreateAccountUseCase>;
   let updateAccountUseCase: sinon.SinonStubbedInstance<UpdateAccountUseCase>;
-  let deleteAccountUseCase: sinon.SinonStubbedInstance<DeleteAccountUseCase>;
 
   beforeEach(() => {
     listAccountsUseCase = sinon.createStubInstance(ListAccountsUseCase);
     createAccountUseCase = sinon.createStubInstance(CreateAccountUseCase);
     updateAccountUseCase = sinon.createStubInstance(UpdateAccountUseCase);
-    deleteAccountUseCase = sinon.createStubInstance(DeleteAccountUseCase);
 
     accountResolver = new AccountResolver(
       listAccountsUseCase,
       createAccountUseCase,
-      updateAccountUseCase,
-      deleteAccountUseCase
+      updateAccountUseCase
     );
   });
 
@@ -70,14 +66,5 @@ describe('AccountResolver - Unit Tests', () => {
     sinon.assert.calledOnceWithExactly(updateAccountUseCase.exec, 1, 'Updated Agent');
   });
 
-
-  it('should delete an agent', async () => {
-    deleteAccountUseCase.exec.resolves('Agent deleted successfully');
-
-    const result = await accountResolver.deleteAccount(1);
-
-    expect(result).to.equal('Agent deleted successfully');
-    sinon.assert.calledOnceWithExactly(deleteAccountUseCase.exec, 1);
-  });
 });
 
