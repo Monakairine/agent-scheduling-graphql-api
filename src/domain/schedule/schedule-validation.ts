@@ -5,16 +5,9 @@ import { ScheduleDbDataSource } from "../../data/source/schedule.db.datasource";
 import { ScheduleModel } from "../model/schedule.model";
 import { setSecondsToZero } from "../../utils/rount-time.utils";
 
-export interface ScheduleValidationServiceModel {
-    ensureScheduleExists(id: string): Promise<ScheduleModel>;
-    validateTime(params: { start_time: Date, end_time: Date }): void;
-    ensureAccountExists(account_id: number): Promise<void>;
-    ensureAgentExists(agent_id: number): Promise<void>;
-    ensureNoOverlappingSchedules(account_id: number, agent_id: number, start_time: Date, end_time: Date, excluded_schedule_id?: string): Promise<void>;
-}
 
 @Service()
-export class ScheduleValidationService implements ScheduleValidationServiceModel {
+export class ScheduleValidationService {
     constructor(
         private readonly scheduleDbDataSource: ScheduleDbDataSource,
         private readonly accountDbDataSource: AccountDbDataSource,

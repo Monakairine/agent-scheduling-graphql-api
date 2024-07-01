@@ -37,10 +37,6 @@ The contents of the folders inside `src` are:
 - **utils** - Utility functions and helpers used throughout the project
 - **workers** - Workers that can run separated from the API
 
-I didn't include them, but in larger projects, I also use the following folders:
-
-- **core** - Code that independ from the project, so you shouldn't have to necessarily change it when creating your own application from this template. Ideally it could be used as libs.
-
 
 
 ## Prerequisites
@@ -406,11 +402,11 @@ The following are suggested enhancements I would make for the project in the fut
 
 - **Error Handling**:
 
-Implement a error handling mechanism. Create custom error classes to represent different types of application errors. This can provide more meaningful error messages and better error management.
+Implement a error handling mechanism. For example, creating custom error classes to represent different types of application errors.
 
 - **Logging**:
 
-Improve and imprement logging by integrating a logging library such as winston or pino. This can help in tracking errors.
+Improve and imprement logging by integrating a logging library to help in tracking errors.
 
 - **Authentication Middleware**:
 
@@ -430,4 +426,4 @@ Add more endpoints and also endpoints with some filters. For example, implement 
 
 - **Interfaces**
 
-Add interfaces for all classes to define clear contracts. This will make the code easier to read, keep things consistent, and help make the codebase easier to maintain.
+Add interfaces for all classes to define clear contracts. This will make the code easier to read and keep things consistent.
