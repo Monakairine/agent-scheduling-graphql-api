@@ -1,6 +1,14 @@
-# API Challenge
+# Agent Scheduling GraphQL API
 
-[Libs](#code-architecture)
+A GraphQL API for scheduling agents' shifts.
+An account has agents, each schedule is a shift for one agent, and each shift holds work and break tasks.
+The API creates, lists, updates and deletes accounts, agents, schedules and tasks, and validates that a shift ends after it starts.
+
+It runs on plain Node.js and TypeScript, without NestJS.
+Apollo Server and type-graphql serve the schema, Prisma talks to PostgreSQL, and TypeDI wires the layers together.
+The code is split into API, domain and data layers, with unit and integration tests.
+
+[Libs](#libs)
 
 [Code architecture](#code-architecture)
 
